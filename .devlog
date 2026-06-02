@@ -7,3 +7,4 @@
 2026-06-01T22:09:30+07:00 - feat(bi): refine regional dealer coverage dashboard layout
 2026-06-02T14:24:51+07:00 - feat(forecast): implement SKU-level demand forecasting across 5 product lines
 2026-06-02T16:25:43+07:00 - fix(forecast): adjust holiday seasonality weights for peak bicycle demand
+2026-06-02T18:45:26+07:00 - feat(strategy): compute safety stock and reorder point recommendations
