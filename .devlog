@@ -10,3 +10,4 @@
 2026-06-02T18:45:26+07:00 - feat(strategy): compute safety stock and reorder point recommendations
 2026-06-02T20:38:35+07:00 - docs: expand order-processing pipeline architecture notes
 2026-06-03T09:14:21+07:00 - docs: sync English and Vietnamese README project documentation
+2026-06-03T16:44:18+07:00 - chore: clean up intermediate staging tables in SQL scripts
