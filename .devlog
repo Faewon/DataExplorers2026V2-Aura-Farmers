@@ -72,3 +72,4 @@
 2026-06-06T13:02:25+07:00 - docs: expand order-processing pipeline architecture notes
 2026-06-06T13:49:39+07:00 - docs: sync English and Vietnamese README project documentation
 2026-06-06T14:43:21+07:00 - chore: clean up intermediate staging tables in SQL scripts
+2026-06-06T16:00:11+07:00 - fix(bi): resolve filter context issue on top-200 SKU ranking table
