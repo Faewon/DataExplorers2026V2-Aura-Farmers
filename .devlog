@@ -21,3 +21,4 @@
 2026-06-06T18:13:19+07:00 - feat(bi): build DAX measures for YoY growth and SKU sell-through rate
 2026-06-06T21:40:08+07:00 - feat(bi): refine regional dealer coverage dashboard layout
 2026-06-07T21:36:52+07:00 - feat(forecast): implement SKU-level demand forecasting across 5 product lines
+2026-06-07T22:17:05+07:00 - fix(forecast): adjust holiday seasonality weights for peak bicycle demand
