@@ -28,3 +28,4 @@
 2026-06-09T09:33:02+07:00 - chore: clean up intermediate staging tables in SQL scripts
 2026-06-09T12:19:40+07:00 - fix(bi): resolve filter context issue on top-200 SKU ranking table
 2026-06-09T12:33:36+07:00 - docs(report): finalize strategic recommendations for Aura Farmers deck
+2026-06-09T13:04:31+07:00 - feat(sql): design normalized schema for Thong Nhat Bike 798 dealers
