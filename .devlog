@@ -38,3 +38,4 @@
 2026-06-15T17:40:40+07:00 - feat(forecast): implement SKU-level demand forecasting across 5 product lines
 2026-06-15T18:41:58+07:00 - fix(forecast): adjust holiday seasonality weights for peak bicycle demand
 2026-06-15T23:27:01+07:00 - feat(strategy): compute safety stock and reorder point recommendations
+2026-06-16T15:46:23+07:00 - docs: expand order-processing pipeline architecture notes
