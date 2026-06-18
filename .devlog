@@ -45,3 +45,4 @@
 2026-06-17T18:06:02+07:00 - docs(report): finalize strategic recommendations for Aura Farmers deck
 2026-06-18T09:31:27+07:00 - feat(sql): design normalized schema for Thong Nhat Bike 798 dealers
 2026-06-18T15:25:07+07:00 - feat(sql): add PL/pgSQL stored procedure for automated ERP order ingestion
+2026-06-18T23:04:02+07:00 - fix(sql): validate SKU foreign keys and prevent duplicate order inserts
