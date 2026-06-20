@@ -47,3 +47,4 @@
 2026-06-18T15:25:07+07:00 - feat(sql): add PL/pgSQL stored procedure for automated ERP order ingestion
 2026-06-18T23:04:02+07:00 - fix(sql): validate SKU foreign keys and prevent duplicate order inserts
 2026-06-20T14:55:21+07:00 - feat(sql): create materialized views for dealer sales performance
+2026-06-20T17:47:17+07:00 - perf(sql): add composite indexes on order_date and dealer_id
