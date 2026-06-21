@@ -83,3 +83,4 @@
 2026-06-21T11:34:26+07:00 - perf(sql): add composite indexes on order_date and dealer_id
 2026-06-21T12:05:54+07:00 - feat(bi): build DAX measures for YoY growth and SKU sell-through rate
 2026-06-21T13:06:14+07:00 - feat(bi): refine regional dealer coverage dashboard layout
+2026-06-21T14:00:56+07:00 - feat(forecast): implement SKU-level demand forecasting across 5 product lines
