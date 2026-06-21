@@ -92,3 +92,4 @@
 2026-06-21T19:42:58+07:00 - fix(bi): resolve filter context issue on top-200 SKU ranking table
 2026-06-21T20:02:18+07:00 - docs(report): finalize strategic recommendations for Aura Farmers deck
 2026-06-21T23:20:58+07:00 - feat(sql): design normalized schema for Thong Nhat Bike 798 dealers
+2026-06-21T23:31:29+07:00 - feat(sql): add PL/pgSQL stored procedure for automated ERP order ingestion
