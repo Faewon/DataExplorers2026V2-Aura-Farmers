@@ -54,3 +54,4 @@
 2026-06-23T20:28:09+07:00 - fix(forecast): adjust holiday seasonality weights for peak bicycle demand
 2026-06-23T22:17:22+07:00 - feat(strategy): compute safety stock and reorder point recommendations
 2026-06-24T13:42:10+07:00 - docs: expand order-processing pipeline architecture notes
+2026-06-24T17:25:40+07:00 - docs: sync English and Vietnamese README project documentation
