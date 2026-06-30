@@ -64,3 +64,4 @@
 2026-06-26T17:12:45+07:00 - feat(sql): create materialized views for dealer sales performance
 2026-06-28T11:20:02+07:00 - perf(sql): add composite indexes on order_date and dealer_id
 2026-06-30T12:11:35+07:00 - feat(bi): build DAX measures for YoY growth and SKU sell-through rate
+2026-06-30T17:09:05+07:00 - feat(bi): refine regional dealer coverage dashboard layout
