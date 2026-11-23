@@ -1,11 +1,11 @@
-# 📂 Data – Mô tả dữ liệu
+# 📂 Data – Data Dictionary
 
-Thư mục chứa toàn bộ dữ liệu xuất ra từ hệ thống pipeline của dự án **Xe Đạp Thống Nhất – Data Explorers Vòng 2**.  
-Phạm vi thời gian: **T1/2025 – T3/2026**.
+This directory contains all datasets exported from the data pipeline of the **Thong Nhat Bike – Data Explorers Round 2** project.  
+Time coverage: **Jan 2025 – Mar 2026**.
 
 ---
 
-## Sơ đồ quan hệ tổng quan
+## Entity Relationship Overview
 
 ```
 province ◄──────────────────────── customer
@@ -14,306 +14,306 @@ province ◄──────────────────────�
                                        │
                               order_line ──► product ──► product_line ──► product_group
                                        │              └──► product_price
-                              email_log (T3/2026 only)
+                              email_log (Mar 2026 only)
 
                     ── Silver layer ──
-silver_province ◄── silver_customer_geo (ánh xạ customer → tỉnh chuẩn hóa)
+silver_province ◄── silver_customer_geo (maps customer → standardized province)
 
                     ── Analytics layer ──
-fact_sales          (schema legacy – join với province gốc)
-gold_fact_sales     (schema mới – join với silver_province, nguồn cho Power BI)
+fact_sales          (legacy schema – joined with raw province)
+gold_fact_sales     (new schema – joined with silver_province, primary Power BI source)
 ```
 
 ---
 
-## Danh sách file
+## File Inventory
 
-| File | Số dòng | Mô tả |
+| File | Rows | Description |
 |---|---|---|
-| `customer.csv` | 798 | Danh sách đại lý |
-| `sales_order.csv` | 2,759 | Đơn hàng tổng hợp |
-| `order_line.csv` | 25,754 | Chi tiết từng dòng hàng |
-| `product.csv` | 265 | Danh mục sản phẩm (SKU) |
-| `product_line.csv` | 77 | Dòng xe |
-| `product_group.csv` | 5 | Nhóm sản phẩm |
-| `product_price.csv` | 1,016 | Lịch sử giá theo sản phẩm |
-| `province.csv` | 75 | Bảng tỉnh/thành (legacy) |
-| `email_log.csv` | 1,132 | Log xử lý email T3/2026 |
-| `silver_province.csv` | 34 | Bảng tỉnh/thành chuẩn hóa (Silver) |
-| `silver_customer_geo.csv` | 797 | Ánh xạ địa lý đại lý (Silver) |
-| `fact_sales.csv` | 25,754 | Bảng fact tổng hợp (schema legacy) |
-| `gold_fact_sales.csv` | 25,754 | Bảng fact Gold – nguồn chính cho dashboard |
+| `customer.csv` | 798 | Dealer / customer master list |
+| `sales_order.csv` | 2,759 | Sales order headers |
+| `order_line.csv` | 25,754 | Line-item order details |
+| `product.csv` | 265 | Product catalog (SKUs) |
+| `product_line.csv` | 77 | Product lines / bike models |
+| `product_group.csv` | 5 | Top-level product groups |
+| `product_price.csv` | 1,016 | Historical unit pricing by product |
+| `province.csv` | 75 | Province/city lookup (legacy) |
+| `email_log.csv` | 1,132 | Automated email processing log (Mar 2026) |
+| `silver_province.csv` | 34 | Standardized province/city table (Silver) |
+| `silver_customer_geo.csv` | 797 | Standardized dealer geographic mapping (Silver) |
+| `fact_sales.csv` | 25,754 | Denormalized sales fact table (legacy schema) |
+| `gold_fact_sales.csv` | 25,754 | Gold sales fact table – primary dashboard source |
 
 ---
 
-## Chi tiết từng file
+## Table Details
 
-### `customer.csv` – Danh sách đại lý
-**798 dòng**
+### `customer.csv` – Dealer Master List
+**798 rows**
 
-| Cột | Kiểu | Mô tả |
+| Column | Type | Description |
 |---|---|---|
-| `customer_code` | string | Mã đại lý, định dạng `KH-XXXXX` (PK) |
-| `customer_name` | string | Tên đại lý / hộ kinh doanh / công ty |
-| `tax_code` | int | Mã số thuế |
-| `address` | string | Địa chỉ đầy đủ *(1 dòng NULL)* |
-| `province_id` | int | FK → `province.province_id` *(97 dòng NULL – đại lý chưa map tỉnh)* |
-| `customer_tier` | string | Phân hạng khách hàng (`STANDARD`, ...) |
-| `is_active` | bool | Trạng thái hoạt động |
-| `created_at` | datetime | Thời điểm tạo |
-| `updated_at` | datetime | Thời điểm cập nhật |
+| `customer_code` | string | Dealer code, format `KH-XXXXX` (PK) |
+| `customer_name` | string | Dealer / business household / company name |
+| `tax_code` | int | Tax identification number |
+| `address` | string | Full address *(1 NULL row)* |
+| `province_id` | int | FK → `province.province_id` *(97 NULL rows – unmapped in legacy table)* |
+| `customer_tier` | string | Customer tier (`STANDARD`, ...) |
+| `is_active` | bool | Active status |
+| `created_at` | datetime | Creation timestamp |
+| `updated_at` | datetime | Last updated timestamp |
 
-> **Lưu ý:** 97 dòng `province_id = NULL` là các đại lý chưa được ánh xạ địa lý trong bảng legacy. Bảng `silver_customer_geo` xử lý vấn đề này với tỷ lệ map đạt 797/798 (99.9%).
+> **Note:** The 97 rows with `province_id = NULL` represent dealers lacking geographic mapping in the legacy table. `silver_customer_geo` resolves this with a 797/798 (99.9%) match rate.
 
 ---
 
-### `sales_order.csv` – Đơn hàng
-**2,759 dòng**
+### `sales_order.csv` – Sales Orders
+**2,759 rows**
 
-| Cột | Kiểu | Mô tả |
+| Column | Type | Description |
 |---|---|---|
-| `order_id` | int | PK tự tăng |
-| `so_number` | string | Số chứng từ, định dạng `BH25.XXXX` / `BH26.XXXX` |
-| `invoice_symbol` | float | Ký hiệu hóa đơn *(NULL cho 1,132 đơn T3/2026 – chưa xuất hóa đơn)* |
-| `invoice_number` | float | Số hóa đơn *(NULL tương tự)* |
-| `order_date` | date | Ngày đặt hàng |
+| `order_id` | int | Auto-increment PK |
+| `so_number` | string | Document number, format `BH25.XXXX` / `BH26.XXXX` |
+| `invoice_symbol` | float | Invoice symbol *(NULL for all 1,132 Mar 2026 orders – not yet invoiced)* |
+| `invoice_number` | float | Invoice number *(NULL similarly)* |
+| `order_date` | date | Order date |
 | `customer_code` | string | FK → `customer.customer_code` |
-| `total_amount` | float | Tổng tiền đơn hàng (VND) |
-| `total_quantity` | int | Tổng số lượng sản phẩm |
-| `line_count` | int | Số dòng hàng trong đơn |
-| `fiscal_year` | int | Năm tài chính |
-| `fiscal_month` | int | Tháng tài chính (1–12) |
-| `fiscal_quarter` | int | Quý tài chính (1–4) |
-| `created_at` | datetime | Thời điểm ghi vào DB |
+| `total_amount` | float | Total order value (VND) |
+| `total_quantity` | int | Total units ordered |
+| `line_count` | int | Number of line items in the order |
+| `fiscal_year` | int | Fiscal year |
+| `fiscal_month` | int | Fiscal month (1–12) |
+| `fiscal_quarter` | int | Fiscal quarter (1–4) |
+| `created_at` | datetime | Database insertion timestamp |
 
-> **Lưu ý:** `invoice_symbol` và `invoice_number` đều NULL cho toàn bộ 1,132 đơn T3/2026 do pipeline tự động chưa tích hợp xuất hóa đơn.
+> **Note:** `invoice_symbol` and `invoice_number` are NULL for all 1,132 Mar 2026 orders because the automated email ingestion pipeline does not issue e-invoices.
 
 ---
 
-### `order_line.csv` – Chi tiết dòng hàng
-**25,754 dòng** – không có giá trị NULL
+### `order_line.csv` – Order Line Items
+**25,754 rows** – no NULL values
 
-| Cột | Kiểu | Mô tả |
+| Column | Type | Description |
 |---|---|---|
-| `line_id` | int | PK tự tăng |
+| `line_id` | int | Auto-increment PK |
 | `order_id` | int | FK → `sales_order.order_id` |
-| `so_number` | string | Số chứng từ (denormalized, tiện join) |
+| `so_number` | string | Document number (denormalized for faster joins) |
 | `product_code` | int | FK → `product.product_code` |
-| `quantity` | float | Số lượng |
-| `unit_price` | float | Đơn giá (VND) |
-| `line_total` | float | Thành tiền = `quantity × unit_price` |
-| `created_at` | datetime | Thời điểm ghi |
+| `quantity` | float | Units ordered |
+| `unit_price` | float | Unit price (VND) |
+| `line_total` | float | Line revenue = `quantity × unit_price` |
+| `created_at` | datetime | Insertion timestamp |
 
 ---
 
-### `product.csv` – Danh mục sản phẩm (SKU)
-**265 dòng**
+### `product.csv` – Product Catalog (SKU)
+**265 rows**
 
-| Cột | Kiểu | Mô tả |
+| Column | Type | Description |
 |---|---|---|
-| `product_code` | int | PK (mã 12 chữ số) |
-| `product_name` | string | Tên đầy đủ sản phẩm |
-| `line_id` | int | FK → `product_line.line_id` *(90 dòng NULL – SKU chưa phân dòng)* |
-| `color` | string | Màu sắc *(18 dòng NULL)* |
-| `unit` | string | Đơn vị tính (`Chiếc`) |
-| `is_active` | bool | Còn kinh doanh hay không |
-| `created_at` | datetime | Thời điểm tạo |
+| `product_code` | int | PK (12-digit ERP SKU code) |
+| `product_name` | string | Full product name |
+| `line_id` | int | FK → `product_line.line_id` *(90 NULL rows – unmapped SKUs)* |
+| `color` | string | Color variant *(18 NULL rows)* |
+| `unit` | string | Unit of measure (`Chiếc` / unit) |
+| `is_active` | bool | Whether the SKU is active |
+| `created_at` | datetime | Creation timestamp |
 
 ---
 
-### `product_line.csv` – Dòng xe
-**77 dòng**
+### `product_line.csv` – Product Lines
+**77 rows**
 
-| Cột | Kiểu | Mô tả |
+| Column | Type | Description |
 |---|---|---|
 | `line_id` | int | PK |
-| `line_name` | string | Tên dòng xe (vd: `Xe New 26`, `Xe GN 05-26`) |
+| `line_name` | string | Model/line name (e.g., `Xe New 26`, `Xe GN 05-26`) |
 | `group_code` | string | FK → `product_group.group_code` |
-| `created_at` | datetime | Thời điểm tạo |
+| `created_at` | datetime | Creation timestamp |
 
 ---
 
-### `product_group.csv` – Nhóm sản phẩm
-**5 dòng**
+### `product_group.csv` – Product Groups
+**5 rows**
 
-| Cột | Kiểu | Mô tả |
+| Column | Type | Description |
 |---|---|---|
 | `group_code` | string | PK |
-| `group_name` | string | Tên nhóm |
-| `description` | string | Mô tả chi tiết |
-| `created_at` | datetime | Thời điểm tạo |
+| `group_name` | string | Product group name |
+| `description` | string | Detailed description |
+| `created_at` | datetime | Creation timestamp |
 
-**5 nhóm sản phẩm:**
+**5 Product Groups:**
 
-| group_code | group_name |
-|---|---|
-| `CITYBIKE_P` | Xe phổ thông |
-| `KIDBIKE_1` | Xe trẻ em nhóm 1 |
-| `KIDBIKE_2` | Xe trẻ em nhóm 2 |
-| `SPORTBIKE_S` | Xe thể thao thép |
-| `SPORTBIKE_A` | Xe thể thao nhôm |
+| group_code | group_name | English Equivalent |
+|---|---|---|
+| `CITYBIKE_P` | Xe phổ thông | Standard / City Bikes |
+| `KIDBIKE_1` | Xe trẻ em nhóm 1 | Kids Bikes – Group 1 |
+| `KIDBIKE_2` | Xe trẻ em nhóm 2 | Kids Bikes – Group 2 |
+| `SPORTBIKE_S` | Xe thể thao thép | Steel Sport Bikes |
+| `SPORTBIKE_A` | Xe thể thao nhôm | Aluminum Sport Bikes |
 
 ---
 
-### `product_price.csv` – Lịch sử giá
-**1,016 dòng**
+### `product_price.csv` – Price History
+**1,016 rows**
 
-| Cột | Kiểu | Mô tả |
+| Column | Type | Description |
 |---|---|---|
 | `price_id` | int | PK |
 | `product_code` | int | FK → `product.product_code` |
-| `unit_price` | float | Đơn giá (VND) |
-| `effective_from` | date | Ngày giá có hiệu lực |
-| `effective_to` | float | Ngày hết hiệu lực *(toàn bộ 1,016 dòng NULL = giá đang hiện hành)* |
-| `created_at` | datetime | Thời điểm tạo |
+| `unit_price` | float | Unit price (VND) |
+| `effective_from` | date | Price effective start date |
+| `effective_to` | float | Price end date *(all 1,016 rows NULL = currently active)* |
+| `created_at` | datetime | Creation timestamp |
 
-> **Lưu ý:** `effective_to = NULL` trên toàn bộ bảng nghĩa là chưa có lịch sử thay đổi giá – mỗi sản phẩm chỉ có một mức giá hiện tại.
+> **Note:** `effective_to = NULL` across all records indicates no closed historical price windows—each record reflects an active price entry.
 
 ---
 
-### `province.csv` – Bảng tỉnh/thành (legacy)
-**75 dòng**
+### `province.csv` – Provinces & Cities (Legacy)
+**75 rows**
 
-| Cột | Kiểu | Mô tả |
+| Column | Type | Description |
 |---|---|---|
 | `province_id` | int | PK |
-| `province_name` | string | Tên tỉnh/thành |
-| `region` | string | Vùng: `Miền Bắc`, `Miền Trung`, `Miền Nam` |
-| `created_at` | datetime | Thời điểm tạo |
+| `province_name` | string | Province/city name |
+| `region` | string | Region: `Miền Bắc` (North), `Miền Trung` (Central), `Miền Nam` (South) |
+| `created_at` | datetime | Creation timestamp |
 
-> **Lưu ý:** Bảng legacy gốc, có 75 bản ghi (bao gồm tên trùng lặp hoặc không chuẩn hóa). Dùng `silver_province` cho phân tích địa lý chính xác.
+> **Note:** Raw legacy lookup containing 75 records (including duplicates and non-standardized names). Use `silver_province` for accurate geographic analytics.
 
 ---
 
-### `email_log.csv` – Log xử lý email
-**1,132 dòng** – không có giá trị NULL
+### `email_log.csv` – Email Processing Log
+**1,132 rows** – no NULL values
 
-| Cột | Kiểu | Mô tả |
+| Column | Type | Description |
 |---|---|---|
 | `id` | int | PK |
-| `message_id` | string | Message-ID email (RFC 5322) |
-| `from_address` | string | Địa chỉ email người gửi (kèm tên hiển thị) |
-| `received_at` | datetime | Thời điểm email được nhận |
-| `attachment_name` | string | Tên file PDF đính kèm |
-| `processing_status` | string | Trạng thái xử lý (`Success` / `Failed`) |
-| `created_at` | datetime | Thời điểm ghi log |
+| `message_id` | string | Email Message-ID (RFC 5322) |
+| `from_address` | string | Sender email address (with display name) |
+| `received_at` | datetime | Email receipt timestamp |
+| `attachment_name` | string | Attached PDF filename |
+| `processing_status` | string | Processing status (`Success` / `Failed`) |
+| `created_at` | datetime | Log creation timestamp |
 
-> **Phạm vi:** Chỉ chứa email T3/2026 (1,132 email, tỷ lệ `Success` = 100%).
-
----
-
-### `silver_province.csv` – Bảng tỉnh/thành chuẩn hóa
-**34 dòng**
-
-| Cột | Kiểu | Mô tả |
-|---|---|---|
-| `province_code` | int | PK (mã chuẩn hóa) |
-| `province_name` | string | Tên tỉnh/thành chuẩn hóa |
-| `province_type` | string | Loại: `Thành phố`, `Tỉnh` |
-| `region` | string | Vùng: `Miền Bắc`, `Miền Trung`, `Miền Nam` |
-| `source` | string | Nguồn danh mục |
-| `is_active` | bool | Đang hoạt động |
-| `created_at` | datetime | Thời điểm tạo |
-
-> **Khác biệt so với `province.csv`:** Đã hợp nhất về 34 tỉnh/thành chuẩn (loại bỏ trùng lặp, chuẩn hóa tên). Đây là bảng địa lý dùng cho toàn bộ dashboard và phân tích.
+> **Scope:** Contains Mar 2026 emails only (1,132 emails, `Success` rate = 100%).
 
 ---
 
-### `silver_customer_geo.csv` – Ánh xạ địa lý đại lý
-**797 dòng** (797/798 đại lý – 1 đại lý không map được)
+### `silver_province.csv` – Standardized Provinces (Silver)
+**34 rows**
 
-| Cột | Kiểu | Mô tả |
+| Column | Type | Description |
 |---|---|---|
-| `customer_code` | string | FK → `customer.customer_code` (PK của bảng này) |
+| `province_code` | int | PK (standardized code) |
+| `province_name` | string | Standardized province/city name |
+| `province_type` | string | Type: `Thành phố` (Municipality) / `Tỉnh` (Province) |
+| `region` | string | Region: `Miền Bắc` (North), `Miền Trung` (Central), `Miền Nam` (South) |
+| `source` | string | Reference source |
+| `is_active` | bool | Active flag |
+| `created_at` | datetime | Creation timestamp |
+
+> **Difference vs. `province.csv`:** Consolidated to 34 standardized provinces/municipalities (deduplicated and normalized). Used as the canonical geography table for all dashboards and analyses.
+
+---
+
+### `silver_customer_geo.csv` – Dealer Geographic Mapping (Silver)
+**797 rows** (797/798 dealers mapped; 1 unmapped)
+
+| Column | Type | Description |
+|---|---|---|
+| `customer_code` | string | FK → `customer.customer_code` (PK) |
 | `province_code` | int | FK → `silver_province.province_code` |
-| `source_address` | string | Địa chỉ nguồn dùng để map |
-| `legacy_province_id` | int | Province ID trong bảng legacy *(96 dòng NULL – đại lý không có province_id gốc)* |
-| `legacy_province_name` | string | Tên tỉnh legacy *(96 dòng NULL tương tự)* |
-| `matched_text` | string | Chuỗi text được nhận diện khi map |
-| `match_method` | string | Phương pháp map (`address`) |
-| `confidence` | string | Độ tin cậy (`HIGH`) |
-| `created_at` | datetime | Thời điểm tạo |
-| `updated_at` | datetime | Thời điểm cập nhật |
+| `source_address` | string | Source address string used for matching |
+| `legacy_province_id` | int | Legacy province ID *(96 NULL rows – dealers without legacy province_id)* |
+| `legacy_province_name` | string | Legacy province name *(96 NULL rows similarly)* |
+| `matched_text` | string | Extracted token matched during geocoding |
+| `match_method` | string | Matching method (`address`) |
+| `confidence` | string | Match confidence (`HIGH`) |
+| `created_at` | datetime | Creation timestamp |
+| `updated_at` | datetime | Last updated timestamp |
 
-> **Lưu ý:** Toàn bộ 797 bản ghi hiện tại đều có `confidence = HIGH` và `match_method = address`.
+> **Note:** All 797 mapped records currently carry `confidence = HIGH` and `match_method = address`.
 
 ---
 
-### `fact_sales.csv` – Bảng fact (schema legacy)
-**25,754 dòng**
+### `fact_sales.csv` – Sales Fact Table (Legacy Schema)
+**25,754 rows**
 
-Bảng wide tổng hợp, kết hợp thông tin từ `sales_order`, `order_line`, `product`, `product_line`, `product_group`, và `province` (legacy).
+Wide denormalized table joining `sales_order`, `order_line`, `product`, `product_line`, `product_group`, and legacy `province`.
 
-| Cột | Kiểu | Mô tả |
+| Column | Type | Description |
 |---|---|---|
 | `fact_id` | int | PK |
-| `order_date` | date | Ngày đặt hàng |
-| `fiscal_year/quarter/month` | int | Thông tin kỳ tài chính |
-| `week_of_year` | int | Tuần trong năm |
-| `so_number` | string | Số chứng từ |
+| `order_date` | date | Order date |
+| `fiscal_year/quarter/month` | int | Fiscal period attributes |
+| `week_of_year` | int | Calendar week number |
+| `so_number` | string | Document number |
 | `order_id` | int | FK → `sales_order` |
 | `line_id` | int | FK → `order_line` |
-| `customer_code` | string | Mã đại lý |
-| `customer_name` | string | Tên đại lý |
-| `province_id` | int | Tỉnh (legacy) *(1,275 NULL)* |
-| `province_name` | string | Tên tỉnh (legacy) |
-| `region` | string | Vùng (legacy) |
-| `product_code` | int | Mã sản phẩm |
-| `product_name` | string | Tên sản phẩm |
-| `color` | string | Màu sắc *(81 NULL)* |
+| `customer_code` | string | Dealer code |
+| `customer_name` | string | Dealer name |
+| `province_id` | int | Legacy province ID *(1,275 NULL)* |
+| `province_name` | string | Legacy province name |
+| `region` | string | Legacy region |
+| `product_code` | int | Product SKU code |
+| `product_name` | string | Product name |
+| `color` | string | Color variant *(81 NULL)* |
 | `line_id_fk` | int | FK → `product_line` *(5,355 NULL)* |
-| `line_name` | string | Tên dòng xe *(5,355 NULL)* |
-| `group_code` | string | Mã nhóm SP *(5,355 NULL)* |
-| `group_name` | string | Tên nhóm SP *(5,355 NULL)* |
-| `quantity` | float | Số lượng |
-| `unit_price` | float | Đơn giá |
-| `line_total` | float | Thành tiền |
+| `line_name` | string | Product line name *(5,355 NULL)* |
+| `group_code` | string | Product group code *(5,355 NULL)* |
+| `group_name` | string | Product group name *(5,355 NULL)* |
+| `quantity` | float | Units sold |
+| `unit_price` | float | Unit price (VND) |
+| `line_total` | float | Line revenue (VND) |
 
-> **Không khuyến nghị dùng cho phân tích mới.** Dùng `gold_fact_sales` thay thế.
+> **Not recommended for new analysis.** Use `gold_fact_sales` instead.
 
 ---
 
-### `gold_fact_sales.csv` – Bảng fact Gold ⭐
-**25,754 dòng** – nguồn chính cho toàn bộ 6 dashboard Power BI
+### `gold_fact_sales.csv` – Gold Sales Fact Table ⭐
+**25,754 rows** – Primary data source for all 6 Power BI dashboards
 
-Kế thừa `fact_sales` và bổ sung cột địa lý Silver (chuẩn hóa cao hơn). Có 2 bộ cột địa lý song song để so sánh:
+Extends `fact_sales` with standardized Silver geographic attributes, retaining both legacy and Silver geography columns side by side for auditability:
 
-**Địa lý Legacy (giữ nguyên):**
+**Legacy Geography (Preserved):**
 
-| Cột | Mô tả |
+| Column | Description |
 |---|---|
-| `legacy_province_id` | Province ID gốc *(1,275 NULL)* |
-| `legacy_province_name` | Tên tỉnh gốc |
-| `legacy_region` | Vùng gốc |
+| `legacy_province_id` | Raw province ID *(1,275 NULL)* |
+| `legacy_province_name` | Raw province name |
+| `legacy_region` | Raw region |
 
-**Địa lý Silver (chuẩn hóa):**
+**Silver Geography (Standardized):**
 
-| Cột | Mô tả |
+| Column | Description |
 |---|---|
 | `silver_province_code` | FK → `silver_province.province_code` *(112 NULL)* |
-| `silver_province_name` | Tên tỉnh chuẩn hóa |
-| `silver_province_type` | `Thành phố` / `Tỉnh` |
-| `silver_region` | Vùng chuẩn hóa |
-| `geo_match_method` | Phương pháp match |
-| `geo_confidence` | Độ tin cậy |
+| `silver_province_name` | Standardized province name |
+| `silver_province_type` | `Thành phố` (Municipality) / `Tỉnh` (Province) |
+| `silver_region` | Standardized region |
+| `geo_match_method` | Geographic matching method |
+| `geo_confidence` | Geographic match confidence |
 
-**Cột sản phẩm & doanh thu:** giống `fact_sales`.
+**Product & Revenue Columns:** Identical to `fact_sales`.
 
-> **Khuyến nghị:** Luôn dùng cột `silver_*` cho phân tích địa lý. Cột `legacy_*` chỉ dùng để kiểm tra/debug.
+> **Recommendation:** Always use `silver_*` columns for geographic analysis. Keep `legacy_*` columns strictly for validation and debugging.
 
 ---
 
-## Lưu ý chung về chất lượng dữ liệu
+## Data Quality Notes
 
-| Vấn đề | Bảng | Số dòng | Ghi chú |
+| Issue | Table | Row Count | Notes |
 |---|---|---|---|
-| `province_id = NULL` | `customer` | 97 | Đại lý không có tỉnh legacy → đã xử lý qua `silver_customer_geo` |
-| `line_id/group_code = NULL` | `fact_sales`, `gold_fact_sales` | 5,355 | SKU chưa phân dòng xe → không ảnh hưởng tổng doanh thu |
-| `silver_province = NULL` | `gold_fact_sales` | 112 | Đại lý không map được tỉnh Silver |
-| `invoice_symbol/number = NULL` | `sales_order` | 1,132 | Đơn T3/2026 chưa xuất hóa đơn |
-| `effective_to = NULL` | `product_price` | 1,016 (100%) | Chưa có lịch sử thay đổi giá |
-| Đại lý thiếu địa lý | `silver_customer_geo` | 1 | 1/798 đại lý không map được |
+| `province_id = NULL` | `customer` | 97 | Missing legacy province → resolved via `silver_customer_geo` |
+| `line_id/group_code = NULL` | `fact_sales`, `gold_fact_sales` | 5,355 | SKUs not mapped to a product line → total revenue unaffected |
+| `silver_province = NULL` | `gold_fact_sales` | 112 | Transactions belonging to the 1 unmapped dealer |
+| `invoice_symbol/number = NULL` | `sales_order` | 1,132 | Mar 2026 automated orders not yet invoiced |
+| `effective_to = NULL` | `product_price` | 1,016 (100%) | All rows represent active price entries |
+| Unmapped dealer | `silver_customer_geo` | 1 | 1/798 dealers could not be matched to a Silver province |
 
 ---
 
-*Data Explorers Vòng 2 – Team Aura Farmers, 2026*
+*Data Explorers Round 2 – Team Aura Farmers, 2026*
