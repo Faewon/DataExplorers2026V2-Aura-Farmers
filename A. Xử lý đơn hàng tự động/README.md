@@ -1,20 +1,21 @@
 # DataExplorer — Email-to-Warehouse ETL Pipeline
 
-Pipeline xử lý đơn hàng tự động cho **Công ty xe đạp Thống Nhất** trong cuộc thi Data Explorers 2026. Hệ thống nhận email đặt hàng từ đại lý (`.eml` có đính kèm PDF), trích xuất dữ liệu đơn hàng, kiểm tra hợp lệ và nạp vào PostgreSQL theo schema được cung cấp.
+An automated order-processing pipeline for **Thong Nhat Bicycle Company**, built for the Data Explorers 2026 competition. The system receives order emails from dealers (`.eml` files with PDF attachments), extracts order data, validates it, and loads it into PostgreSQL according to the provided schema.
 
-Project áp dụng **Medallion Architecture** để tách rõ các lớp dữ liệu: lớp **Bronze/Source** lưu dữ liệu giao dịch theo schema gốc, lớp **Silver** thực hiện làm sạch và làm giàu dữ liệu khách hàng, sản phẩm, địa lý, và lớp **Gold** tổng hợp, tạo các bảng fact phục vụ phân tích. Thiết kế này giữ nguyên khả năng tương thích với yêu cầu ban tổ chức, đồng thời bổ sung các lớp dữ liệu sạch hơn cho báo cáo và BI.
-## Mục tiêu
+The project applies a **Medallion Architecture** to clearly separate data layers: the **Bronze/Source** layer stores transactional data in its original schema, the **Silver** layer cleans and enriches customer, product, and geographic data, and the **Gold** layer aggregates the data into fact tables used for analytics. This design preserves compatibility with the organizers' requirements while adding cleaner data layers for reporting and BI.
 
-Tự động xử lý toàn bộ đơn hàng tháng 3/2026 từ email/PDF và ghi dữ liệu hợp lệ vào database.
+## Goal
 
-Đầu ra chính:
+Automatically process all March 2026 orders from email/PDF and write validated data into the database.
 
-- `email_log`: ghi nhận trạng thái xử lý từng email
-- `sales_order`: đầu đơn hàng
-- `order_line`: dòng hàng hóa
-- `fact_sales`: bảng fact phẳng theo schema gốc
-- `silver_province`, `silver_customer_geo`: lớp địa lý đã qua làm sạch và chuẩn hóa
-- `gold_fact_sales`: bảng fact nâng cao dùng địa lý legacy + Silver song song
+Main outputs:
+
+- `email_log`: records the processing status of each email
+- `sales_order`: order headers
+- `order_line`: order line items
+- `fact_sales`: flat fact table following the original schema
+- `silver_province`, `silver_customer_geo`: cleaned and standardized geography layer
+- `gold_fact_sales`: enhanced fact table using both legacy and Silver geography in parallel
 
 ## Tech Stack
 
@@ -25,88 +26,88 @@ Tự động xử lý toàn bộ đơn hàng tháng 3/2026 từ email/PDF và gh
 - `pdfplumber`
 - `psycopg2-binary`
 
-## Triển khaipipeline Pipeline
+## Pipeline Deployment
 
-### Yêu cầu
+### Requirements
 
 - Docker
 - Docker Compose
 
-### Khởi động
+### Startup
 
 ```bash
 docker compose up -d
 ```
 
-Các service chính:
+Main services:
 
-| Service | Mô tả |
+| Service | Description |
 |---|---|
-| `postgres-airflow` | Metadata database cho Airflow |
-| `postgres_dataexp` | PostgreSQL nghiệp vụ, schema `tnbike` |
-| `airflow-webserver` | Giao diện web của Airflow |
-| `airflow-scheduler` | Thực thi DAG, lên lịch cho pipeline |
-| `airflow-init` | Chạy migration Airflow DB và tạo user |
+| `postgres-airflow` | Airflow metadata database |
+| `postgres_dataexp` | Business PostgreSQL database, `tnbike` schema |
+| `airflow-webserver` | Airflow web interface |
+| `airflow-scheduler` | Executes DAGs, schedules the pipeline |
+| `airflow-init` | Runs Airflow DB migrations and creates the user |
 
-### Tài khoản mặc định
+### Default Credentials
 
-| Dịch vụ | User | Password |
+| Service | User | Password |
 |---|---|---|
 | Airflow Web UI | `airflow` | `airflow` |
-| PostgreSQL nghiệp vụ | `admin` | `admin` |
-| PostgreSQL Airflow | `airflow` | `airflow` |
+| Business PostgreSQL | `admin` | `admin` |
+| Airflow PostgreSQL | `airflow` | `airflow` |
 
-### Reset toàn bộ database
+### Resetting the Entire Database
 
-Khi muốn chạy lại từ đầu và chạy lại toàn bộ init scripts:
+To start over and rerun all init scripts:
 
 ```bash
 docker compose down -v
 docker compose up --build -d
 ```
 
-Lưu ý: `down -v` sẽ xóa Docker volumes, bao gồm dữ liệu PostgreSQL hiện tại.
+Note: `down -v` will delete Docker volumes, including the current PostgreSQL data.
 
-## Cách chạy pipeline
+## How to Run the Pipeline
 
-1. Nếu chạy lần đầu, giải nén tất cả file `.eml` vào:
+1. On first run, extract all `.eml` files into:
 
 ```text
 maildata/incoming/
 ```
 
-   **Nếu khởi động lại pipeline thì chạy lệnh sau ở terminal:**
+   **If restarting the pipeline, run the following command in the terminal:**
 
 ```bash
  mv maildata/processed/*.eml maildata/incoming/ && mv maildata/failed/*.eml maildata/incoming 
 ```
 
-2. Mở Airflow UI:
+2. Open the Airflow UI:
 
 ```text
 http://localhost:8085
 ```
 
-3. Trigger DAG bằng cách click vào biểu tượng nút Play ở Actions:
+3. Trigger the DAG by clicking the Play button under Actions:
 
 ```text
 email_order_pipeline
 ```
 
-Hoặc trigger bằng CLI:
+Or trigger it via CLI:
 
 ```bash
 docker exec -it dataexplorer-airflow-scheduler-1 airflow dags trigger email_order_pipeline
 ```
 
-Sau khi xử lý, email sẽ được chuyển tới:
+After processing, emails will be moved to:
 
 ```text
-maildata/processed/  # nếu email xử lý thành công
-maildata/failed/     # nếu email xử lý thất bại
+maildata/processed/  # if the email was processed successfully
+maildata/failed/     # if the email failed to process
 ```
 
-Log của quá trình trích xuất dữ liệu từ email sẽ được lưu vào bảng:
+Logs of the email data extraction process are stored in the table:
 
 ```text
 tnbike.email_log
@@ -115,114 +116,114 @@ tnbike.email_log
 4. 
 
 
-## Kiến trúc hệ thống
+## System Architecture
 ![Pipeline Architecture](docs/images/pipeline-architecture.svg)
 
-## Luồng DAG
+## DAG Flow
 
 **DAG ID:** `email_order_pipeline`  
-**Kích hoạt:** thủ công  
-**Song song:** tối đa 8 mapped tasks
+**Trigger:** manual  
+**Parallelism:** up to 8 mapped tasks
 
-| # | Task | Mô tả |
+| # | Task | Description |
 |---|---|---|
-| 1 | `list_eml_files` | Quét thư mục `maildata/incoming/` để lấy danh sách email |
-| 2 | `process_single_email` | Mapped task: mỗi email một task. Parse email/PDF, validate, load DB, ghi log, route file |
-| 3 | `summarize_results` | Tổng hợp số lượng thành công/thất bại và phân loại lỗi |
-| 4 | `run_silver_layer` | Chạy các bước làm sạch/làm giàu dữ liệu |
-| 5 | `refresh_fact_sales` | Làm mới bảng `fact_sales` theo schema legacy |
-| 6 | `refresh_gold_fact_sales` | Làm mới bảng `gold_fact_sales` dùng geography Silver |
+| 1 | `list_eml_files` | Scans the `maildata/incoming/` folder for the list of emails |
+| 2 | `process_single_email` | Mapped task: one task per email. Parses email/PDF, validates, loads to DB, logs, routes file |
+| 3 | `summarize_results` | Aggregates success/failure counts and classifies errors |
+| 4 | `run_silver_layer` | Runs the data cleaning/enrichment steps |
+| 5 | `refresh_fact_sales` | Refreshes the `fact_sales` table per the legacy schema |
+| 6 | `refresh_gold_fact_sales` | Refreshes the `gold_fact_sales` table using Silver geography |
 
-## Per-email ETL
+## Per-Email ETL
 
-Mỗi email được xử lý như một đơn vị độc lập trong mapped task `process_single_email`.
+Each email is processed as an independent unit within the mapped task `process_single_email`.
 
 ```text
 .eml
-→ đọc metadata của email
-→ trích xuất file PDF đính kèm
-→ đọc header PDF và bảng dòng hàng
-→ kiểm tra số lượng, đơn giá, thành tiền
-→ đảm bảo mã sản phẩm tồn tại trong product master
-→ phân giải hoặc tự tạo khách hàng theo MST
-→ upsert vào sales_order
-→ thay thế order_line của đơn hàng để hỗ trợ rerun idempotent
-→ ghi trạng thái xử lý vào email_log
-→ di chuyển email sang processed/ hoặc failed/
+→ read email metadata
+→ extract the attached PDF file
+→ read the PDF header and line-item table
+→ validate quantity, unit price, and line total
+→ ensure the product code exists in the product master
+→ resolve or auto-create the customer by tax ID (MST)
+→ upsert into sales_order
+→ replace the order's order_line to support idempotent reruns
+→ write processing status to email_log
+→ move the email to processed/ or failed/
 ```
 
-### `extract.py` - Trích xuất dữ liệu
+### `extract.py` - Data Extraction
 
-- Decode MIME headers của email.
-- Lấy nội dung text/plain từ body email.
-- Lưu file PDF đính kèm vào thư mục tạm.
-- Trích xuất các trường neo từ email:
+- Decodes MIME headers of the email.
+- Retrieves the text/plain content from the email body.
+- Saves the attached PDF file to a temporary folder.
+- Extracts anchor fields from the email:
   - `so_number`
-  - `MST`
-  - tên khách hàng
-  - địa chỉ khách hàng
-  - tổng tiền khai báo trong email
-- Đọc bảng dòng hàng trong PDF bằng `pdfplumber`
-- Dùng regex fallback khi không đọc được bảng PDF theo cấu trúc bảng.
+  - `MST` (tax ID)
+  - customer name
+  - customer address
+  - total amount declared in the email
+- Reads the line-item table in the PDF using `pdfplumber`
+- Uses regex fallback when the PDF table cannot be read in tabular structure.
 
-### `validators.py` - Kiểm tra hợp lệ
+### `validators.py` - Validation
 
-- Kiểm tra các trường bắt buộc của từng dòng hàng.
-- Kiểm tra công thức: `quantity × unit_price ≈ line_total`
-- Đối chiếu tổng tiền trích xuất từ PDF với tổng tiền neo trong email.
-- Kiểm tra product_code có tồn tại trong `tnbike.product`
-- Tự tạo sản phẩm thiếu dưới dạng unresolved row khi cần: `UNRESOLVED PRODUCT {product_code}`
+- Checks required fields for each line item.
+- Validates the formula: `quantity × unit_price ≈ line_total`
+- Cross-checks the total extracted from the PDF against the total anchored in the email.
+- Checks that `product_code` exists in `tnbike.product`
+- Auto-creates missing products as an unresolved row when needed: `UNRESOLVED PRODUCT {product_code}`
 
-### `loaders.py` - Ghi dữ liệu vào database
+### `loaders.py` - Writing Data to the Database
 
-- Upsert `sales_order`
-- Xóa và ghi lại `order_line` của cùng đơn hàng để hỗ trợ rerun idempotent.
-- Upsert `email_log`
-- Phân giải khách hàng bằng MST.
-- Tự tạo khách hàng mới khi MST hợp lệ nhưng chưa tồn tại trong tnbike.customer.
+- Upserts `sales_order`
+- Deletes and rewrites `order_line` for the same order to support idempotent reruns.
+- Upserts `email_log`
+- Resolves customers by tax ID (MST).
+- Auto-creates a new customer when the MST is valid but not yet present in tnbike.customer.
 
-### `router.py` - Phân loại file sau xử lý
+### `router.py` - Post-Processing File Routing
 
-- Di chuyển email xử lý thành công vào: `processed/`.
-- Di chuyển email xử lý thất bại vào `failed/`.
-- Dọn dẹp các file PDF tạm sau khi xử lý.
+- Moves successfully processed emails into: `processed/`.
+- Moves failed emails into `failed/`.
+- Cleans up temporary PDF files after processing.
 
-## Xử lý lỗi
+## Error Handling
 
-Các lỗi nghiệp vụ hoặc lỗi dữ liệu được xử lý ngay bên trong từng mapped task xử lý email. Thay vì làm fail toàn bộ DAG, task sẽ trả về một `status dict` và ghi trạng thái xử lý vào bảng `email_log`.
+Business or data errors are handled directly within each mapped email-processing task. Instead of failing the entire DAG, the task returns a `status dict` and writes the processing status to the `email_log` table.
 
-Các nhóm lỗi phổ biến:
+Common error categories:
 
-| Nhóm lỗi | Nguyên nhân |
+| Error Category | Cause |
 |---|---|
-| `missing_customer` | Body email không chứa MST/mã số thuế hợp lệ để xác định khách hàng |
-| `missing_product` | Không trích xuất được `product_code` từ PDF |
-| `line_total_mismatch` | Thành tiền trích xuất không khớp với số lượng × đơn giá hoặc tổng tiền đơn hàng |
-| `unknown` | Các lỗi nghiệp vụ/dữ liệu khác ngoài các nhóm trên |
+| `missing_customer` | Email body does not contain a valid tax ID (MST) to identify the customer |
+| `missing_product` | Unable to extract `product_code` from the PDF |
+| `line_total_mismatch` | Extracted line total does not match quantity × unit price or the order total |
+| `unknown` | Other business/data errors outside the above categories |
 
-Các lỗi hạ tầng hoặc lỗi code nghiêm trọng, ví dụ PostgreSQL không kết nối được, lỗi import module, lỗi SQL warehouse, vẫn được để Airflow fail bình thường để dễ phát hiện và xử lý.
+Infrastructure or critical code errors — for example, PostgreSQL connection failures, module import errors, or SQL warehouse errors — are still left to fail normally in Airflow, for easier detection and troubleshooting.
 
 ---
 
-## Lớp Silver
+## Silver Layer
 
-Lớp Silver được dùng để làm sạch, chuẩn hóa và làm giàu dữ liệu sau khi dữ liệu đã được nạp vào các bảng gốc.
+The Silver layer is used to clean, standardize, and enrich data after it has been loaded into the base tables.
 
-### Chuẩn hóa tên khách hàng
+### Customer Name Standardization
 
-Một số email có tên khách hàng bị giữ lại nhãn trường như `Tên :` hoặc `Đại lý :`. Silver layer chuẩn hóa các giá trị này trước khi dùng cho phân tích.
+Some emails retain field labels in the customer name, such as `Name:` or `Dealer:`. The Silver layer standardizes these values before they are used for analytics.
 
-Ví dụ:
+Example:
 
 ```text
-Tên : CÔNG TY TNHH PHÚC AN
-→ CÔNG TY TNHH PHÚC AN
+Name: PHUC AN CO., LTD
+→ PHUC AN CO., LTD
 
-Đại lý : CỬA HÀNG XE ĐẠP A
-→ CỬA HÀNG XE ĐẠP A
+Dealer: BICYCLE SHOP A
+→ BICYCLE SHOP A
 ```
 
-## Project structure
+## Project Structure
 
 ```text
 DataExplorer/
@@ -257,10 +258,10 @@ DataExplorer/
 └── README.md
 ```
 
-## Kiểm tra thủ công
-Sau khi chạy DAG, có thể dùng các truy vấn dưới đây để kiểm tra nhanh trạng thái pipeline và chất lượng dữ liệu sau xử lý.
+## Manual Checks
+After running the DAG, the queries below can be used to quickly check pipeline status and post-processing data quality.
 
-### Trạng thái xử lý email
+### Email Processing Status
 
 ```sql
 SELECT processing_status, COUNT(*)
@@ -269,7 +270,7 @@ GROUP BY processing_status
 ORDER BY processing_status;
 ```
 
-### Số đơn hàng tháng 3/2026
+### Number of Orders in March 2026
 
 ```sql
 SELECT COUNT(*) AS march_order_count
@@ -278,7 +279,7 @@ WHERE order_date >= DATE '2026-03-01'
   AND order_date < DATE '2026-04-01';
 ```
 
-### Số dòng hàng tháng 3/2026
+### Number of Order Lines in March 2026
 
 ```sql
 SELECT COUNT(*) AS march_order_line_count
@@ -289,7 +290,7 @@ WHERE so.order_date >= DATE '2026-03-01'
   AND so.order_date < DATE '2026-04-01';
 ```
 
-### Số dòng fact tháng 3/2026
+### Number of Fact Rows in March 2026
 
 ```sql
 SELECT COUNT(*) AS march_fact_rows
@@ -298,7 +299,7 @@ WHERE order_date >= DATE '2026-03-01'
   AND order_date < DATE '2026-04-01';
 ```
 
-### Độ phủ địa lý của layer Silver
+### Geographic Coverage of the Silver Layer
 
 ```sql
 SELECT
@@ -310,7 +311,7 @@ LEFT JOIN tnbike.silver_customer_geo scg
     ON c.customer_code = scg.customer_code;
 ```
 
-### Độ phủ phân cấp sản phẩm
+### Product Hierarchy Coverage
 
 ```sql
 SELECT
@@ -321,7 +322,7 @@ FROM tnbike.fact_sales
 WHERE line_id_fk IS NULL;
 ```
 
-### Các sản phẩm thiếu product line còn lại
+### Remaining Products Missing a Product Line
 
 ```sql
 SELECT
@@ -337,9 +338,9 @@ ORDER BY total_revenue DESC
 LIMIT 30;
 ```
 
-## Kiểm tra thủ công lớp Silver
+## Manual Check of the Silver Layer
 
-Chạy lệnh sau bên trong container Airflow scheduler:
+Run the following inside the Airflow scheduler container:
 
 ```bash
 docker exec -it dataexplorer-airflow-scheduler-1 bash
@@ -347,7 +348,7 @@ cd /opt/airflow
 PYTHONPATH=/opt/airflow/src python -c "from silver import run_silver_layer; run_silver_layer()"
 ```
 
-Kết quả hiện tại kỳ vọng:
+Expected current results:
 
 ```text
 unresolved_product_count = 0
@@ -356,11 +357,11 @@ mapped_customer_count = 797
 unmatched_customer_count = 1
 ```
 
-## Ghi chú phát triển
+## Development Notes
 
-### Tạo lại Airflow user
+### Recreating the Airflow User
 
-Nếu tài khoản Airflow chưa được tạo tự động, có thể tạo thủ công bằng lệnh:
+If the Airflow account was not created automatically, it can be created manually with:
 
 ```bash
 docker exec -it dataexplorer-airflow-scheduler-1 airflow users create \
@@ -372,24 +373,24 @@ docker exec -it dataexplorer-airflow-scheduler-1 airflow users create \
   --email admin@example.com
 ```
 
-Kiểm tra danh sách user:
+Check the list of users:
 
 ```bash
 docker exec -it dataexplorer-airflow-scheduler-1 airflow users list
 ```
 
-### Moving processed emails back for reruns
+### Moving Processed Emails Back for Reruns
 
-Nếu email đã được chuyển sang processed/ và cần chạy lại DAG từ đầu:
+If emails have already been moved to processed/ and the DAG needs to be rerun from scratch:
 
 ```bash
 docker exec -it dataexplorer-airflow-scheduler-1 bash
 mv /opt/airflow/maildata/processed/*.eml /opt/airflow/maildata/incoming/
 ```
 
-## Ghi chú Git
+## Git Notes
 
-Không commit dữ liệu thô, file sinh ra trong runtime hoặc file cấu hình nhạy cảm:
+Do not commit raw data, runtime-generated files, or sensitive configuration files:
 
 ```text
 .env
@@ -405,7 +406,7 @@ processing/
 *.log
 ```
 
-Các thành phần nên được commit:
+Components that should be committed:
 
 ```text
 src/
@@ -418,7 +419,7 @@ README.md
 tnbike_database_schema.md
 ```
 
-## Trạng thái hiện tại
+## Current Status
 
 Current status:
 
@@ -429,10 +430,10 @@ fact_sales refresh: functional
 gold_fact_sales: analytics-ready layer using Silver geography
 ```
 
-Các giới hạn chất lượng dữ liệu còn lại:
+Remaining data quality limitations:
 
 ```text
-- 1 khách hàng chưa thể ánh xạ địa lý vì cả address và legacy province đều NULL.
-- Một số sản phẩm vẫn chưa có product_line vì dòng catalogue tương ứng không tồn tại trong bảng product_line được cung cấp.
-- Bảng province gốc được giữ lại như legacy/source geography, nhưng không được xem là nguồn địa lý chuẩn cho phân tích sạch.
+- 1 customer cannot be mapped geographically because both the address and legacy province are NULL.
+- Some products still lack a product_line because the corresponding catalogue line does not exist in the provided product_line table.
+- The original province table is retained as legacy/source geography but is not treated as the canonical geography source for clean analytics.
 ```
