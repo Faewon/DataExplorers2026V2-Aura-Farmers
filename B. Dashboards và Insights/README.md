@@ -1,47 +1,47 @@
-# DataExplorers 2026 – Hạng mục B: Business Intelligence Dashboard
+# DataExplorers 2026 – Category B: Business Intelligence Dashboard
 
-Hệ thống phân tích kinh doanh đa chiều trên **Power BI** cho **Thống Nhất Bike** — sản xuất & phân phối xe đạp B2B, 200+ SKU, 798 đại lý toàn quốc.
+A multi-dimensional business analytics system built on **Power BI** for **Thong Nhat Bike** — a B2B bicycle manufacturer and distributor with 200+ SKUs and 798 dealers nationwide.
 
-> Tích hợp trực tiếp dữ liệu T3/2026 từ pipeline Hạng mục A · 6 dashboard · RFM & Cohort Analysis thuần DAX
+> Directly integrates March 2026 data from the Category A pipeline · 6 dashboards · RFM & Cohort Analysis built entirely in DAX
 
 ---
 
-## Số liệu tổng quan
+## Overview Metrics
 
-| Chỉ số | Giá trị |
+| Metric | Value |
 |---|---|
-| Thời gian dữ liệu | T1/2025 – T3/2026 |
-| Tổng doanh thu | 109 tỷ đồng |
-| Số đơn hàng | 3,000+ |
-| Sản phẩm bán | 72,000 |
-| Đại lý hoạt động | 807 |
-| Đơn T3/2026 từ HM-A | 1,132 · xử lý thành công 100% |
+| Data period | Jan/2025 – Mar/2026 |
+| Total revenue | 109 billion VND |
+| Number of orders | 3,000+ |
+| Products sold | 72,000 |
+| Active dealers | 807 |
+| Mar/2026 orders from Category A | 1,132 · 100% processed successfully |
 
 ---
 
-## Cấu trúc repo
+## Repository Structure
 
 ```
 ├── dashboard/
-│   ├── PowerBIDashboard.pbix              # File Power BI chính
-│   ├── Tổng Quan Kinh Doanh.jpg           # Dashboard 1
-│   ├── Phân Tích Thời Gian.jpg            # Dashboard 2
-│   ├── Phân Tích Sản Phẩm.jpg             # Dashboard 3
-│   ├── Phân Tích Đại Lý.jpg               # Dashboard 4
-│   ├── Phân Tích Địa Lý.jpg               # Dashboard 5
-│   └── Trạng Thái Vận Hành.jpg            # Dashboard 6
+│   ├── PowerBIDashboard.pbix              # Main Power BI file
+│   ├── Business Overview.jpg              # Dashboard 1
+│   ├── Time Analysis.jpg                  # Dashboard 2
+│   ├── Product Analysis.jpg               # Dashboard 3
+│   ├── Dealer Analysis.jpg                # Dashboard 4
+│   ├── Geographic Analysis.jpg            # Dashboard 5
+│   └── Operations Status.jpg              # Dashboard 6
 │
 ├── docs/
-│   ├── BaoCaoKyThuat_HangMucB.md          # Báo cáo kỹ thuật đầy đủ
-│   └── Insights.md                        # 6 insights · Phát hiện → Ý nghĩa → Khuyến nghị
+│   ├── BaoCaoKyThuat_HangMucB.md          # Full technical report
+│   └── Insights.md                        # 6 insights · Finding → Meaning → Recommendation
 │
-├── DataExplorers2026 – Đề thi Vòng...     # Đề bài gốc
+├── DataExplorers2026 – Round ... Exam     # Original exam brief
 └── README.md
 ```
 
 ---
 
-## Kiến trúc dữ liệu – Medallion 3 tầng
+## Data Architecture – 3-Layer Medallion
 
 ```
 [PostgreSQL]
@@ -55,59 +55,59 @@ Hệ thống phân tích kinh doanh đa chiều trên **Power BI** cho **Thống
   SILVER ── silver_province, silver_customer_geo
      │
      ▼
-  GOLD   ── gold_fact_sales  (25,754 dòng · nguồn duy nhất cho 6 dashboard)
-             email_log       (nguồn riêng cho Dashboard 6)
+  GOLD   ── gold_fact_sales  (25,754 rows · single source for all 6 dashboards)
+             email_log       (dedicated source for Dashboard 6)
 ```
 
 ---
 
-## 6 Dashboard
+## 6 Dashboards
 
-| # | Tên | Câu hỏi kinh doanh |
+| # | Name | Business Question |
 |---|---|---|
-| 1 | Tổng Quan Kinh Doanh | Tình hình tổng thể? Trạng thái pipeline T3/2026? |
-| 2 | Phân Tích Thời Gian | Xu hướng doanh số? Mùa cao điểm? YoY Q1? |
-| 3 | Phân Tích Sản Phẩm | Nhóm nào dẫn đầu? BCG Stars/Dogs là ai? Màu nào thống trị? |
-| 4 | Phân Tích Đại Lý | RFM 5 segment? Pareto 20/80? Cohort retention? |
-| 5 | Phân Tích Địa Lý | Thị trường nào lớn nhất? Tỉnh nào tăng/giảm bất thường? |
-| 6 | Trạng Thái Vận Hành | Pipeline email T3/2026: thành công / lỗi / chờ? |
+| 1 | Business Overview | What's the overall situation? What's the Mar/2026 pipeline status? |
+| 2 | Time Analysis | What are the sales trends? Peak season? YoY Q1? |
+| 3 | Product Analysis | Which group leads? Who are the BCG Stars/Dogs? Which color dominates? |
+| 4 | Dealer Analysis | 5 RFM segments? 20/80 Pareto rule? Cohort retention? |
+| 5 | Geographic Analysis | Which market is largest? Which provinces show unusual growth/decline? |
+| 6 | Operations Status | Mar/2026 email pipeline: success / error / pending? |
 
 ---
 
-## Insights nổi bật
+## Key Insights
 
-Chi tiết đầy đủ tại [`docs/Insights.md`](./docs/Insights.md).
+Full details in [`docs/Insights.md`](./docs/Insights.md).
 
-| # | Insight | Số liệu chính |
+| # | Insight | Key Data |
 |---|---|---|
-| 1 | Mùa vụ tháng 3 có thể dự báo được | T3/2026 đạt 40.8 tỷ · +110% MoM · đỉnh tuần 10–13 |
-| 2 | Rủi ro tập trung doanh thu báo động | Top 20% đại lý chiếm 68% · 280 At Risk → nguy cơ -15~20% |
-| 3 | Thị trường miền Nam bị bỏ ngỏ | Miền Nam 5.5% · TP.HCM đứng thứ 7 (~5.8 tỷ) |
-| 4 | Xe thể thao mất thị phần ngược chiều thị trường | Nhôm -65% · Thép -38% · toàn thị trường +120% |
-| 5 | Chất lượng đại lý mới 2026 cải thiện rõ rệt | Retention T+2: 74.5% (2026) vs 45.7% (2025) |
-| 6 | Quảng Ngãi tăng ~11x – cơ hội nhân rộng miền Trung | Hà Tĩnh ~4x · Quảng Ninh ~3.5x |
+| 1 | March seasonality is predictable | Mar/2026 reached 40.8B · +110% MoM · peak in weeks 10–13 |
+| 2 | Alarming revenue concentration risk | Top 20% of dealers account for 68% · 280 At Risk → -15~20% risk |
+| 3 | The Southern market is underserved | South 5.5% · HCMC ranks 7th (~5.8B) |
+| 4 | Sport bikes losing market share against the market trend | Aluminum -65% · Steel -38% · overall market +120% |
+| 5 | New 2026 dealer quality has clearly improved | T+2 retention: 74.5% (2026) vs 45.7% (2025) |
+| 6 | Quang Ngai grew ~11x – opportunity to replicate across Central Vietnam | Ha Tinh ~4x · Quang Ninh ~3.5x |
 
 ---
 
-## KPI thực tế & mục tiêu
+## Actual KPIs & Targets
 
-| KPI | Q1/2026 | Mục tiêu Q2/2026 |
+| KPI | Q1/2026 | Q2/2026 Target |
 |---|---|---|
-| Doanh thu | 109 tỷ | 120 tỷ |
-| Sản lượng | 72K | 80K |
-| Doanh thu TB/đại lý | 137 triệu | 150 triệu |
-| Tỷ trọng xe phổ thông | 70.15% | ≤68% |
-| Đại lý At Risk | 280 (35%) | ≤250 |
-| Tỷ lệ xử lý email | 100% | ≥98% |
+| Revenue | 109B | 120B |
+| Volume | 72K | 80K |
+| Avg revenue/dealer | 137M | 150M |
+| Standard bike share | 70.15% | ≤68% |
+| At-Risk dealers | 280 (35%) | ≤250 |
+| Email processing rate | 100% | ≥98% |
 
 ---
 
-## Công nghệ
+## Technology
 
-| Công nghệ | Vai trò |
+| Technology | Role |
 |---|---|
 | Power BI | Visualization, DAX measures, Calculated Columns |
-| PostgreSQL | Nguồn dữ liệu gốc |
-| Medallion Architecture | Tổ chức Bronze → Silver → Gold |
-| RFM Analysis | Xây dựng thuần DAX – không dùng Python |
-| Cohort Analysis | Xây dựng thuần DAX – không dùng Python |
+| PostgreSQL | Original data source |
+| Medallion Architecture | Bronze → Silver → Gold organization |
+| RFM Analysis | Built entirely in DAX – no Python used |
+| Cohort Analysis | Built entirely in DAX – no Python used |
