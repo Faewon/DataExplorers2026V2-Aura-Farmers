@@ -1,40 +1,40 @@
-# Insights Kinh Doanh – Thống Nhất Bike
+# Business Insights – Thong Nhat Bike
 
-> 6 phát hiện từ hệ thống phân tích Power BI (dữ liệu T1/2025 – T3/2026)
-> Cấu trúc mỗi insight: **Phát hiện → Ý nghĩa → Khuyến nghị**
+> 6 key findings from the Power BI analytics suite (data scope: Jan 2025 – Mar 2026)  
+> Structure of each insight: **Finding → Implication → Recommendation**
 
 ---
 
-## Insight 1 — Mùa vụ tháng 3 là pattern định kỳ, có thể dự báo được
+## Insight 1 — March Seasonality Is a Predictable Recurring Pattern
 
-**Phát hiện**
-Doanh thu T3/2026 đạt **40.8 tỷ**, tăng **+110%** so T2/2026 và cao hơn T3/2025 tới **+119%**. Pattern lặp lại hoàn toàn ở cả 2 năm — tháng 3 luôn là đỉnh tuyệt đối, tập trung vào **tuần 10–13**.
+**Finding**  
+March 2026 revenue reached **40.8B VND**, up **+110% MoM** vs. Feb 2026 and **+119% YoY** vs. Mar 2025. The pattern repeats cleanly across both years—March is consistently the annual peak, concentrated in **weeks 10–13**.
 
-| Tháng | Doanh thu | MoM |
+| Month | Revenue | MoM |
 |---|---|---|
-| 2025-T1 | 3.2 tỷ | – |
-| 2025-T2 | 6.3 tỷ | +97% |
-| **2025-T3** | **18.6 tỷ** | **+195%** |
-| 2026-T1 | 21.1 tỷ | – |
-| 2026-T2 | 19.4 tỷ | -8% |
-| **2026-T3** | **40.8 tỷ** | **+110%** |
+| 2025-M01 | 3.2B VND | – |
+| 2025-M02 | 6.3B VND | +97% |
+| **2025-M03** | **18.6B VND** | **+195%** |
+| 2026-M01 | 21.1B VND | – |
+| 2026-M02 | 19.4B VND | -8% |
+| **2026-M03** | **40.8B VND** | **+110%** |
 
-**Ý nghĩa**
-Đây không phải ngẫu nhiên — đây là hiệu ứng mùa vụ chuẩn bị hè và mua xe cho học sinh. Pattern có thể dự báo và chuẩn bị chủ động.
+**Implication**  
+This is not random volatility—it is a recurring pre-summer and student bicycle buying cycle. Because it is predictable, production and inventory can be planned proactively.
 
-**Khuyến nghị**
-- Tăng sản xuất từ tháng 1, đảm bảo tồn kho đầy đủ **trước tuần 8**
-- Đặt SLA giao hàng nhanh hơn trong suốt tháng 3
-- Lên kế hoạch nhân sự & kho bãi cho cao điểm cuối tháng (27–31/3 có ~150 đơn/ngày)
+**Recommendations**
+- Ramp up production starting in January to ensure full inventory readiness **before Week 8**
+- Enforce faster fulfillment SLAs throughout March
+- Scale warehouse staffing and logistics for month-end surges (Mar 27–31 averages ~150 orders/day)
 
 ---
 
-## Insight 2 — Rủi ro tập trung doanh thu ở mức báo động
+## Insight 2 — Revenue Concentration Risk Is Critically High
 
-**Phát hiện**
-Top 20% đại lý (~**159/798**) chiếm ~**68% tổng doanh thu**. Đồng thời, **280 đại lý** (34.7%) thuộc nhóm "At Risk" theo RFM — có nguy cơ ngừng mua hàng trong Q2/2026.
+**Finding**  
+The top 20% of dealers (~**159/798**) generate ~**68% of total revenue**. At the same time, **280 dealers** (34.7%) fall into the RFM **"At Risk"** segment and face churn risk heading into Q2 2026.
 
-| Segment RFM | Số đại lý | Tỷ lệ |
+| RFM Segment | Dealers | Share |
 |---|---|---|
 | Potential | 283 | 35% |
 | **At Risk** | **280** | **35%** |
@@ -42,97 +42,97 @@ Top 20% đại lý (~**159/798**) chiếm ~**68% tổng doanh thu**. Đồng th�
 | Champions | 41 | 5% |
 | Lost | 19 | 2% |
 
-**Ý nghĩa**
-Mất 1 đại lý lớn = giảm ngay **3–5% doanh thu** tức thì. Nếu nhóm At Risk bắt đầu rời bỏ, tác động có thể lên đến **15–20% doanh thu**.
+**Implication**  
+Losing a single key dealer causes an immediate **3–5% revenue drop**. If the *At Risk* segment begins churning, total revenue impact could reach **15–20%**.
 
-**Khuyến nghị**
-- Triển khai ngay chương trình loyalty cho nhóm Champions và Loyal
-- Gọi điện chăm sóc trực tiếp **280 đại lý At Risk** trong Q2/2026
-- Mục tiêu: giảm At Risk từ 280 xuống ≤250 cuối Q2/2026
+**Recommendations**
+- Launch a dedicated loyalty program for *Champions* and *Loyal* dealers immediately
+- Conduct direct outbound account-management calls to all **280 At Risk dealers** in Q2 2026
+- Target KPI: reduce *At Risk* dealers from 280 to ≤250 by end of Q2 2026
 
 ---
 
-## Insight 3 — Thị trường miền Nam bị bỏ ngỏ hoàn toàn
+## Insight 3 — Southern Vietnam Is Severely Underpenetrated
 
-**Phát hiện**
-Miền Nam chỉ đóng góp **5.5% tổng doanh thu** (~6 tỷ), trong khi Hà Nội một mình chiếm **37.6%** (41.1 tỷ). TP.HCM — thành phố đông dân nhất Việt Nam — chỉ đứng **thứ 7** với ~5.8 tỷ.
+**Finding**  
+Southern Vietnam contributes only **5.5% of total revenue** (~6.0B VND), whereas Hanoi alone accounts for **37.6%** (41.1B VND). Ho Chi Minh City—Vietnam's most populous city—ranks only **7th** at ~5.8B VND.
 
-| Vùng | Doanh thu | Tỷ trọng |
+| Region | Revenue | Share |
 |---|---|---|
-| Miền Bắc | ~81.7 tỷ | 74.7% |
-| Miền Trung | ~21.4 tỷ | 19.5% |
-| **Miền Nam** | **~6.0 tỷ** | **5.5%** ⚠️ |
+| North (`Miền Bắc`) | ~81.7B VND | 74.7% |
+| Central (`Miền Trung`) | ~21.4B VND | 19.5% |
+| **South (`Miền Nam`)** | **~6.0B VND** | **5.5%** ⚠️ |
 
-**Ý nghĩa**
-Sự chênh lệch này **không phản ánh nhu cầu thị trường** mà phản ánh sự thiếu hụt trong mạng lưới phân phối. Đây là cơ hội tăng trưởng lớn nhất hiện có, không cần cải thiện sản phẩm — chỉ cần mở rộng kênh.
+**Implication**  
+This imbalance **does not reflect weak demand**—it reflects a distribution network gap. It represents the single largest near-term growth opportunity without requiring product redesign, only channel expansion.
 
-**Khuyến nghị**
-- Mở **5 đại lý mới tại TP.HCM** trong Q2/2026
-- Đặt mục tiêu tăng thị phần miền Nam lên **10%** vào cuối 2026
-- Ưu tiên các quận có mật độ dân số cao: Bình Thạnh, Gò Vấp, Tân Phú
+**Recommendations**
+- Onboard **5 new dealers in Ho Chi Minh City** during Q2 2026
+- Set a target to raise Southern regional share to **10%** by end of 2026
+- Prioritize high-density districts: Binh Thanh, Go Vap, and Tan Phu
 
 ---
 
-## Insight 4 — Xe thể thao mất thị phần khi toàn thị trường tăng mạnh
+## Insight 4 — Sport Bikes Are Losing Share Amid Strong Market Growth
 
-**Phát hiện**
-Xe thể thao nhôm **-65%**, xe thể thao thép **-38%** trong Q1/2026 so Q1/2025 — là **2 nhóm duy nhất có YoY âm** khi tổng thị trường tăng +120%. BCG Matrix xếp cả 2 vào nhóm **Dogs**.
+**Finding**  
+Aluminum Sport Bikes declined **-65% YoY** and Steel Sport Bikes fell **-38% YoY** in Q1 2026 vs. Q1 2025—the **only 2 product groups with negative YoY growth** while overall revenue surged +120%. Both fall into **BCG Dogs**.
 
-| Nhóm sản phẩm | Q1/2025 | Q1/2026 | YoY |
+| Product Group | Q1 2025 | Q1 2026 | YoY |
 |---|---|---|---|
-| Xe phổ thông | 17 tỷ | 42 tỷ | **+148%** |
-| Xe trẻ em nhóm 1 | 4 tỷ | 8.2 tỷ | +104% |
-| Xe trẻ em nhóm 2 | 2 tỷ | 4 tỷ | +93% |
-| **Xe thể thao thép** | **3 tỷ** | **2 tỷ** | **-38%** ⚠️ |
-| **Xe thể thao nhôm** | **2 tỷ** | **1 tỷ** | **-65%** ⚠️ |
+| Standard / City Bikes | 17B VND | 42B VND | **+148%** |
+| Kids Bikes – Group 1 | 4B VND | 8.2B VND | +104% |
+| Kids Bikes – Group 2 | 2B VND | 4B VND | +93% |
+| **Steel Sport Bikes** | **3B VND** | **2B VND** | **-38%** ⚠️ |
+| **Aluminum Sport Bikes** | **2B VND** | **1B VND** | **-65%** ⚠️ |
 
-**Ý nghĩa**
-Đây là tín hiệu chiến lược rõ ràng. Sụt giảm ngược chiều thị trường cho thấy vấn đề nội tại — không phải do cầu chung yếu.
+**Implication**  
+Declining counter to a booming overall market points to an internal competitiveness issue rather than macro demand weakness.
 
-**Khuyến nghị**
-- Nếu nguyên nhân là **giá cao hoặc thiếu mẫu mới** → can thiệp ngay trong Q2/2026
-- Nếu là **xu hướng thị trường dài hạn** → cắt giảm SKU, tái phân bổ nguồn lực sang xe phổ thông
-- Cần điều tra ngay: phỏng vấn đại lý có doanh số xe thể thao giảm mạnh nhất
+**Recommendations**
+- If driven by **pricing or outdated models** → intervene immediately in Q2 2026
+- If driven by a **structural market shift** → rationalize SKUs and reallocate capacity to Standard/City Bikes
+- Interview dealers with the steepest sport-bike sales declines to diagnose root causes
 
 ---
 
-## Insight 5 — Chất lượng đại lý mới năm 2026 cải thiện đáng kể
+## Insight 5 — 2026 New Dealer Cohort Quality Improved Sharply
 
-**Phát hiện**
-Cohort 2026-T1 đạt retention T+2 là **74.5%**, cao hơn gần gấp đôi so với Cohort 2025-T1 (**45.7%**). Cohort 2026-T2 cũng đạt retention T+1 là **58.8%**, vượt trội so với **47.6%** của 2025-T2.
+**Finding**  
+The `2026-M01` cohort achieved a **74.5%** M+2 retention rate—nearly double `2025-M01` (**45.7%**). Similarly, `2026-M02` achieved **58.8%** M+1 retention vs. **47.6%** for `2025-M02`.
 
-| Cohort | T+0 | T+1 | T+2 |
+| Cohort | M+0 | M+1 | M+2 |
 |---|---|---|---|
-| 2025-T1 | 100% | 32.6% | 45.7% |
-| 2025-T2 | 100% | 47.6% | – |
-| **2026-T1** | **100%** | **48.2%** | **74.5%** |
-| **2026-T2** | **100%** | **58.8%** | – |
+| 2025-M01 | 100% | 32.6% | 45.7% |
+| 2025-M02 | 100% | 47.6% | – |
+| **2026-M01** | **100%** | **48.2%** | **74.5%** |
+| **2026-M02** | **100%** | **58.8%** | – |
 
-**Ý nghĩa**
-Đại lý được tuyển trong Q1/2026 có xu hướng **trung thành hơn và quay lại mua nhanh hơn**. Có một thay đổi tích cực nào đó trong cách tiếp cận đại lý giai đoạn này — cần xác định để nhân rộng.
+**Implication**  
+Dealers acquired in Q1 2026 exhibit stronger loyalty and faster repeat ordering—indicating a meaningful improvement in acquisition or onboarding practices that should be identified and replicated.
 
-**Khuyến nghị**
-- Phân tích cụ thể cách tiếp cận, kênh tuyển và onboarding đại lý Q1/2026
-- Nhân rộng phương pháp này cho Q2–Q3/2026
-- Đặt KPI retention T+2 ≥ 70% cho toàn bộ cohort mới từ Q2/2026
+**Recommendations**
+- Audit the Q1 2026 dealer acquisition channels, screening criteria, and onboarding playbook
+- Standardize and replicate those practices across Q2–Q3 2026
+- Set a target KPI of M+2 retention ≥ 70% for all new cohorts starting Q2 2026
 
 ---
 
-## Insight 6 — Quảng Ngãi tăng ~11x — cơ hội mở rộng miền Trung
+## Insight 6 — Quang Ngai Surged ~11× — Central Region Expansion Playbook
 
-**Phát hiện**
-Quảng Ngãi có tốc độ tăng trưởng YoY cao nhất toàn hệ thống (~**11x**), bỏ xa tỉnh thứ 2 là Hà Tĩnh (~**4x**) và Quảng Ninh (~**3.5x**).
+**Finding**  
+Quang Ngai recorded the highest YoY growth nationwide (~**11×**), far outpacing #2 Ha Tinh (~**4×**) and #3 Quang Ninh (~**3.5×**).
 
-| Tỉnh | Tăng trưởng YoY |
+| Province | YoY Growth |
 |---|---|
-| **Quảng Ngãi** | **~11x** ⭐ |
-| Hà Tĩnh | ~4x |
-| Quảng Ninh | ~3.5x |
+| **Quang Ngai** | **~11×** ⭐ |
+| Ha Tinh | ~4× |
+| Quang Ninh | ~3.5× |
 
-**Ý nghĩa**
-Mức tăng đột biến tại 1 tỉnh thường xuất phát từ: mở đại lý mới, chiến dịch marketing địa phương thành công, hoặc đối thủ cạnh tranh rút lui. Đây là case study cần được hiểu rõ trước khi nhân rộng.
+**Implication**  
+Breakout provincial growth of this magnitude typically stems from new dealer openings, effective localized marketing, or competitor exit—making it an ideal case study for regional replication.
 
-**Khuyến nghị**
-- Điều tra ngay nguyên nhân tăng trưởng tại Quảng Ngãi
-- Nếu có thể nhân rộng → triển khai ngay sang **Bình Định, Quảng Nam** — các tỉnh miền Trung có điều kiện tương tự
-- Dùng Quảng Ngãi làm pilot model cho chiến lược mở rộng miền Trung Q3/2026
+**Recommendations**
+- Investigate the specific growth drivers behind Quang Ngai's ~11× surge
+- If replicable, roll out the same playbook to neighboring Central provinces (**Binh Dinh, Quang Nam**)
+- Use Quang Ngai as the pilot blueprint for Q3 2026 Central Vietnam expansion
