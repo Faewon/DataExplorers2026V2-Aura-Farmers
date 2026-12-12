@@ -1,269 +1,258 @@
-# Báo Cáo Kỹ Thuật – Hạng Mục B
-## Hệ Thống Phân Tích Kinh Doanh Power BI – Thống Nhất Bike
+# Technical Report – Category B
+## Power BI Business Intelligence System – Thong Nhat Bike
 
 ---
 
-## 1. TỔNG QUAN HỆ THỐNG
+## 1. SYSTEM OVERVIEW
 
-### 1.1 Bối cảnh & Vấn đề doanh nghiệp
+### 1.1 Business Context & Problem Statement
 
-Thống Nhất Bike là doanh nghiệp sản xuất và phân phối xe đạp B2B với hơn 200 SKU, phân phối qua 798 đại lý trên toàn quốc. Trước khi có hệ thống này, doanh nghiệp không có dashboard quản trị, không có dự báo tự động, và không có cảnh báo sớm về biến động hành vi đại lý.
+Thong Nhat Bike is a B2B bicycle manufacturer and distributor managing 200+ SKUs across a nationwide network of 798 dealers. Previously, the business lacked management dashboards, automated demand forecasting, and early-warning signals for dealer churn.
 
-Hạng mục B xây dựng hệ thống phân tích kinh doanh đa chiều trên Power BI, tích hợp trực tiếp dữ liệu T3/2026 từ pipeline Hạng mục A, trả lời đầy đủ 4 nhóm câu hỏi kinh doanh theo yêu cầu đề bài: thời gian, sản phẩm, đại lý và địa lý.
+Category B delivers a multi-dimensional Business Intelligence suite in Power BI directly integrated with March 2026 order data from the Category A automated pipeline, answering all four core analytical pillars: Time, Product, Dealer, and Geography.
 
-### 1.2 Phạm vi dữ liệu
+### 1.2 Data Scope
 
-| Thông số | Giá trị |
+| Metric | Value |
 |---|---|
-| Nguồn dữ liệu chính | `gold_fact_sales` (Gold Layer – Medallion Architecture) |
-| Bảng phụ | `email_log` (Dashboard 6), `silver_province` (địa lý) |
-| Thời gian | T1/2025 – T3/2026 |
-| Tổng doanh thu | **109 tỷ đồng** |
-| Số đơn hàng | **3,000+ đơn** |
-| Tổng số lượng bán | **72,000 sản phẩm** |
-| Số đại lý hoạt động | **807 đại lý** |
-| Dữ liệu bổ sung từ Hạng mục A | **1,132 đơn T3/2026** (tỷ lệ xử lý thành công 100%) |
+| Primary Data Source | `gold_fact_sales` (Gold Layer – Medallion Architecture) |
+| Supporting Tables | `email_log` (Dashboard 6), `silver_province` (geography) |
+| Time Span | Jan 2025 – Mar 2026 |
+| Total Revenue | **109B VND** |
+| Total Orders | **3,000+ orders** |
+| Total Units Sold | **72,000 units** |
+| Active Dealers | **807 dealers** |
+| Incremental Category A Data | **1,132 Mar 2026 orders** (100% processing success rate) |
 
-### 1.3 Kiến trúc dữ liệu – Medallion 3 tầng
+### 1.3 Three-Tier Medallion Data Architecture
 
-Hệ thống áp dụng kiến trúc Medallion để tổ chức dữ liệu theo 3 tầng chất lượng tăng dần:
+Data is organized across three progressive quality layers:
 
-- **Bronze:** Dữ liệu thô từ PostgreSQL — `sales_order`, `order_line`, `customer`, `product`, `product_line`, `product_group`
-- **Silver:** Dữ liệu đã chuẩn hóa địa lý — `silver_province`, `silver_customer_geo`
-- **Gold:** Bảng denormalized tích hợp — `gold_fact_sales` (25,754 dòng giao dịch)
+- **Bronze:** Raw PostgreSQL transactional tables — `sales_order`, `order_line`, `customer`, `product`, `product_line`, `product_group`
+- **Silver:** Geographically standardized tables — `silver_province`, `silver_customer_geo`
+- **Gold:** Integrated denormalized fact table — `gold_fact_sales` (25,754 transaction rows)
 
-`gold_fact_sales` là nguồn dữ liệu duy nhất cho toàn bộ 6 dashboard, tích hợp sẵn chiều thời gian, sản phẩm, khách hàng và địa lý — giúp Power BI truy vấn nhanh mà không cần JOIN phức tạp.
+`gold_fact_sales` serves as the single source of truth across all 6 dashboards, pre-integrating time, product, dealer, and geography attributes for fast Power BI queries without complex runtime joins.
 
-### 1.4 Xử lý vấn đề dữ liệu gián đoạn
+### 1.4 Handling Discontinuous Time-Series Data
 
-Dữ liệu chỉ có Q1/2025 và Q1/2026 — nếu dùng Date Table liên tục hoặc hàm `PREVIOUSMONTH()` mặc định của Power BI, trục thời gian sẽ hiện 12 điểm với 9 tháng trống ở giữa, gây hiểu nhầm phân tích.
+Because the dataset covers Q1 2025 and Q1 2026 only, using a standard continuous Date Table or Power BI's built-in `PREVIOUSMONTH()` function produces 9 empty gap months on the X-axis and breaks period-over-period comparisons.
 
-Nhóm xử lý bằng cách tạo cột `YearMonth_Label` (dạng text categorical như "2025-T1") và sort theo `YearMonth_Sort` (số nguyên như 202501). Kết quả trục X chỉ hiện đúng 6 điểm thực tế theo thứ tự thời gian. Toàn bộ DAX time-intelligence dùng `FILTER + so sánh số nguyên` thay `PREVIOUSMONTH()` để tránh lỗi với dữ liệu gián đoạn.
+To solve this, we created a categorical text column `YearMonth_Label` (e.g., `"2025-T1"`) sorted by an integer key `YearMonth_Sort` (e.g., `202501`). The X-axis displays exactly the 6 active periods in chronological order, and all DAX time-intelligence measures use `FILTER` with integer comparisons instead of `PREVIOUSMONTH()`.
 
-### 1.5 Bộ KPI bắt buộc
+### 1.5 Core KPI Framework
 
-Nhóm định nghĩa, tính toán và đặt mục tiêu cho 6 nhóm KPI theo yêu cầu đề bài:
+Six KPI groups were defined, calculated, and benchmarked against Q2 2026 targets:
 
-| Nhóm KPI | Chỉ số | Thực tế Q1/2026 | Mục tiêu Q2/2026 |
+| KPI Group | Metric | Q1 2026 Actual | Q2 2026 Target |
 |---|---|---|---|
-| Sản lượng | Tổng số lượng bán / Số đơn hàng | 72K / 3K | 80K / 3,300 |
-| Doanh thu | Tổng doanh thu / Doanh thu TB/đại lý | 109 tỷ / 137 triệu | 120 tỷ / 150 triệu |
-| Tăng trưởng | YoY Q1 (xe phổ thông) | +148% | Duy trì >100% |
-| Cơ cấu sản phẩm | Tỷ trọng xe phổ thông | 70.15% | ≤68% |
-| Khách hàng/Đại lý | Champions / At Risk | 41 (5%) / 280 (35%) | 20 / ≤250 |
-| Hiệu quả vận hành | Tỷ lệ xử lý email thành công | 100% | ≥98% |
+| Volume | Total Units / Order Count | 72K / 3K | 80K / 3,300 |
+| Revenue | Total Revenue / Avg Revenue per Dealer | 109B / 137M VND | 120B / 150M VND |
+| Growth | Q1 YoY (Standard Bikes) | +148% | Sustain >100% |
+| Product Mix | Standard Bikes Revenue Share | 70.15% | ≤68% |
+| Dealer Health | Champions / At Risk | 41 (5%) / 280 (35%) | 20+ / ≤250 |
+| Operational Efficiency | Email Processing Success Rate | 100% | ≥98% |
 
 ---
 
-## 2. DASHBOARD 1 – TỔNG QUAN KINH DOANH
+## 2. DASHBOARD 1 – EXECUTIVE BUSINESS OVERVIEW
 
-Dashboard 1 trả lời câu hỏi: *"Tình hình kinh doanh tổng thể và trạng thái xử lý đơn hàng T3/2026 như thế nào?"*
+Answers: *"What is the overall business performance and the operational status of March 2026 order ingestion?"*
 
-### 2.1 Kết quả KPI tổng thể
+### 2.1 Top-Line KPIs
 
-Bốn chỉ số trọng tâm được hiển thị nổi bật ngay đầu trang: tổng doanh thu **109 tỷ đồng**, số đơn hàng **3,000+**, tổng số lượng bán **72,000 sản phẩm**, số đại lý hoạt động **807 đại lý**.
+Four headline KPI cards anchor the executive view: **109B VND** total revenue, **3,000+** orders, **72,000** units sold, and **807** active dealers.
 
-### 2.2 Tích hợp dữ liệu Hạng mục A
+### 2.2 Category A Pipeline Integration
 
-Dashboard 1 hiển thị trực tiếp kết quả pipeline xử lý T3/2026, chứng minh sự kết nối giữa Hạng mục A và B:
+Dashboard 1 surfaces live March 2026 ingestion metrics directly from Category A:
 
-| Giai đoạn pipeline | Kết quả |
+| Pipeline Stage | Result |
 |---|---|
-| Emails nhận được | 1,132 |
-| Parse thành công | 1,132 (100%) |
-| Ghi vào database | 1,132 (100%) |
-| Order lines hợp lệ | 1,132 (100%) |
+| Emails received | 1,132 |
+| Parsed successfully | 1,132 (100%) |
+| Loaded to database | 1,132 (100%) |
+| Valid order lines | 1,132 (100%) |
 
-Pipeline Hạng mục A đạt tỷ lệ thành công tuyệt đối — toàn bộ 1,132 đơn T3/2026 được xử lý không lỗi, sẵn sàng cho phân tích.
+The Category A ETL pipeline achieved a 100% success rate—all 1,132 March 2026 orders flowed seamlessly into downstream BI analytics with zero errors.
 
 ---
 
-## 3. DASHBOARD 2 – PHÂN TÍCH THỜI GIAN
+## 3. DASHBOARD 2 – TIME-SERIES ANALYSIS
 
-Dashboard 2 trả lời các câu hỏi: *"Xu hướng doanh số thay đổi như thế nào? Tháng nào là mùa cao điểm? Q1/2026 tăng trưởng bao nhiêu so cùng kỳ?"*
+Answers: *"How are sales trending over time? When is peak season? How much did Q1 2026 grow YoY?"*
 
-### 3.1 Xu hướng doanh thu theo tháng
+### 3.1 Monthly Revenue Trend
 
-| Tháng | Doanh thu | Tăng trưởng MoM |
+| Month | Revenue | MoM Growth |
 |---|---|---|
-| 2025-T1 | 3.2 tỷ | – |
-| 2025-T2 | 6.3 tỷ | +97% |
-| 2025-T3 | 18.6 tỷ | **+195%** |
-| 2026-T1 | 21.1 tỷ | – |
-| 2026-T2 | 19.4 tỷ | -8% |
-| 2026-T3 | 40.8 tỷ | **+110%** |
+| 2025-M01 | 3.2B VND | – |
+| 2025-M02 | 6.3B VND | +97% |
+| 2025-M03 | 18.6B VND | **+195%** |
+| 2026-M01 | 21.1B VND | – |
+| 2026-M02 | 19.4B VND | -8% |
+| 2026-M03 | 40.8B VND | **+110%** |
 
-Tháng 3 luôn là đỉnh tuyệt đối cả 2 năm — đây là pattern mùa vụ định kỳ.
+March is consistently the peak month across both years, confirming a strong seasonal cycle.
 
-### 3.2 So sánh cùng kỳ Q1/2025 vs Q1/2026
+### 3.2 Year-over-Year Comparison (Q1 2025 vs. Q1 2026)
 
-| Nhóm sản phẩm | Q1/2025 | Q1/2026 | YoY |
+| Product Group | Q1 2025 | Q1 2026 | YoY |
 |---|---|---|---|
-| Xe phổ thông | 17 tỷ | 42 tỷ | **+148%** |
-| Xe trẻ em nhóm 1 | 4 tỷ | 8.2 tỷ | +104% |
-| Xe trẻ em nhóm 2 | 2 tỷ | 4 tỷ | +93% |
-| Xe thể thao thép | 3 tỷ | 2 tỷ | **-38%** ⚠️ |
-| Xe thể thao nhôm | 2 tỷ | 1 tỷ | **-65%** ⚠️ |
+| Standard / City Bikes | 17B VND | 42B VND | **+148%** |
+| Kids Bikes – Group 1 | 4B VND | 8.2B VND | +104% |
+| Kids Bikes – Group 2 | 2B VND | 4B VND | +93% |
+| Steel Sport Bikes | 3B VND | 2B VND | **-38%** ⚠️ |
+| Aluminum Sport Bikes | 2B VND | 1B VND | **-65%** ⚠️ |
 
-Toàn thị trường tăng mạnh trong Q1/2026, nhưng 2 dòng xe thể thao là ngoại lệ đáng lo ngại — đây là tín hiệu cần điều tra ngay.
+While overall demand expanded rapidly in Q1 2026, both sport-bike lines contracted sharply and warrant immediate root-cause investigation.
 
-### 3.3 Phân tích mùa cao điểm
+### 3.3 Peak Season Heatmap
 
-Heatmap Matrix (fiscal_month × week_of_year) cho thấy tuần 10–13 (nửa sau tháng 3) là cao điểm tuyệt đối — trùng với thời điểm chuẩn bị hè và mua xe cho học sinh. Doanh nghiệp cần đảm bảo tồn kho đầy đủ trước tuần 8 hàng năm.
+A Heatmap Matrix (`fiscal_month × week_of_year`) highlights **Weeks 10–13** (second half of March) as the peak demand window—aligning with pre-summer and student purchases. Inventory should be fully staged before Week 8 each year.
 
-### 3.4 Tốc độ tăng trưởng theo nhóm sản phẩm
+### 3.4 Growth Velocity by Product Group
 
-Multi-line Chart 5 đường màu cho thấy xe phổ thông luôn dẫn đầu về tốc độ tăng trưởng MoM, trong khi xe thể thao có xu hướng giảm từ T2/2025.
+A 5-line multi-series chart shows Standard Bikes consistently leading MoM growth, while Sport Bikes have trended downward since February 2025.
 
 ---
 
-## 4. DASHBOARD 3 – PHÂN TÍCH SẢN PHẨM
+## 4. DASHBOARD 3 – PRODUCT ANALYSIS
 
-Dashboard 3 trả lời: *"Nhóm sản phẩm nào đang dẫn đầu? Dòng xe nào tăng trưởng nhanh? Màu sắc nào chiếm ưu thế? Sản phẩm nào là Stars/Cash Cows/Dogs?"*
+Answers: *"Which product groups lead? Which lines grow fastest? Which colors dominate? Which models are Stars, Cash Cows, or Dogs?"*
 
-### 4.1 Cấp 1 – Phân tích 5 nhóm sản phẩm
+### 4.1 Level 1 – 5 Product Groups
 
-| Nhóm | Doanh thu | Số lượng | Giá bán TB | Tỷ trọng |
+| Group | Revenue | Units | Avg Unit Price | Share |
 |---|---|---|---|---|
-| Xe phổ thông | 59.0 tỷ | 39,682 | 1,487,727 đ | **70.15%** |
-| Xe trẻ em nhóm 1 | 12.2 tỷ | 9,805 | 1,249,980 đ | 11.17% |
-| Xe trẻ em nhóm 2 | 5.6 tỷ | 6,204 | 912,189 đ | 5.09% |
-| Xe thể thao thép | 4.2 tỷ | 2,277 | 1,820,597 đ | 3.87% |
-| Xe thể thao nhôm | 3.1 tỷ | 1,144 | 2,640,740 đ | 2.82% |
+| Standard / City Bikes | 59.0B VND | 39,682 | 1,487,727 VND | **70.15%** |
+| Kids Bikes – Group 1 | 12.2B VND | 9,805 | 1,249,980 VND | 11.17% |
+| Kids Bikes – Group 2 | 5.6B VND | 6,204 | 912,189 VND | 5.09% |
+| Steel Sport Bikes | 4.2B VND | 2,277 | 1,820,597 VND | 3.87% |
+| Aluminum Sport Bikes | 3.1B VND | 1,144 | 2,640,740 VND | 2.82% |
 
-Xe phổ thông chiếm 70.15% doanh thu — tỷ trọng cao bất thường cho thấy danh mục sản phẩm đang phụ thuộc quá lớn vào một nhóm.
+Standard Bikes account for 70.15% of total revenue—indicating high portfolio concentration in a single segment.
 
-### 4.2 Cấp 2 – Top dòng xe
+### 4.2 Level 2 – Top Product Lines
 
-**Xe New 26** (~20 tỷ) và **Xe New 24** (~12 tỷ) dẫn đầu tuyệt đối về doanh thu. Top 5 dòng xe tăng trưởng nhanh nhất (theo YoY Q1) được xác định bằng `Line_YoY_Growth`, với filter loại bỏ outlier là các dòng xe hoàn toàn mới chưa có data 2025.
+**Xe New 26** (~20B VND) and **Xe New 24** (~12B VND) lead revenue by a wide margin. The top 5 fastest-growing lines (Q1 YoY) are ranked via `Line_YoY_Growth`, filtering out newly launched 2026 models with no 2025 baseline.
 
-### 4.3 Cấp 3 – Màu sắc chiếm ưu thế
+### 4.3 Level 3 – Dominant Colors
 
-Heatmap Matrix (line_name × color) với conditional formatting trắng → xanh đậm cho thấy màu **Batman và Café/nâu** thống trị trên hầu hết các dòng xe. Nhiều màu đuôi (BLACKPINK, bóng, Cam) chỉ xuất hiện ở 1–2 dòng xe với doanh số rất thấp — cơ hội tối ưu hóa tồn kho đáng kể.
+A conditional-formatting Heatmap Matrix (`line_name × color`) shows **Batman** and **Café/Brown** dominating across most lines, while long-tail colors appear in only 1–2 lines with minimal volume—pointing to clear inventory rationalization opportunities.
 
 ### 4.4 BCG Matrix
 
-BCG Matrix (Scatter Chart: X = thị phần, Y = tốc độ tăng trưởng YoY, Size = doanh thu) phân loại 77 dòng xe thành 4 nhóm chiến lược:
+A Scatter Chart (X = market share, Y = YoY growth, Size = revenue) classifies all 77 product lines into 4 strategic quadrants:
 
-| Nhóm BCG | Dòng xe đại diện | Hành động gợi ý |
+| BCG Quadrant | Representative Lines | Strategic Action |
 |---|---|---|
-| **Stars** | Xe New 26, Xe New 24 | Đầu tư mạnh, tăng sản xuất |
-| **Cash Cows** | Xe phổ thông cũ | Duy trì, tối ưu chi phí |
-| **Question Marks** | Xe trẻ em mới | Theo dõi, cân nhắc đầu tư |
-| **Dogs** | Xe thể thao nhôm/thép | Xem xét cắt giảm SKU |
+| **Stars** | Xe New 26, Xe New 24 | Invest heavily and scale production |
+| **Cash Cows** | Legacy Standard Bikes | Maintain volume and optimize cost |
+| **Question Marks** | Newer Kids Bikes | Monitor closely; selective investment |
+| **Dogs** | Aluminum & Steel Sport Bikes | Evaluate SKU rationalization / EOL |
 
 ---
 
-## 5. DASHBOARD 4 – PHÂN TÍCH ĐẠI LÝ
+## 5. DASHBOARD 4 – DEALER ANALYSIS
 
-Dashboard 4 trả lời: *"Đại lý nào đang hoạt động tốt? 20% đại lý lớn chiếm bao nhiêu % doanh thu? Đại lý nào có nguy cơ rời bỏ? Cohort nào trung thành nhất?"*
+Answers: *"Which dealers perform best? How much revenue comes from the top 20%? Who is at churn risk? Which cohorts retain best?"*
 
-### 5.1 Phân khúc RFM
+### 5.1 RFM Segmentation
 
-Nhóm xây dựng phân khúc RFM hoàn toàn bằng DAX, không phụ thuộc Python hay thư viện ngoài. Bảng `RFM_Table` tính toán 3 chỉ số cho từng đại lý với ngày tham chiếu **28/03/2026**:
+RFM segmentation was implemented purely in DAX with no external Python dependency. `RFM_Table` computes three metrics per dealer anchored to **March 28, 2026**:
 
-- **Recency:** Số ngày kể từ lần mua cuối cùng
-- **Frequency:** Số đơn hàng riêng biệt
-- **Monetary:** Tổng giá trị mua hàng
+- **Recency:** Days since last order
+- **Frequency:** Distinct order count
+- **Monetary:** Cumulative purchase value
 
-Mỗi chỉ số được chấm điểm 1–5 bằng Calculated Columns trong `RFM_Table`, sau đó phân loại thành 5 segment dựa trên `RFM_Total`:
+Each dimension is scored 1–5 via Calculated Columns and grouped into 5 segments based on `RFM_Total`:
 
-| Segment | Số đại lý | Tỷ lệ | Ý nghĩa |
+| Segment | Dealers | Share | Meaning |
 |---|---|---|---|
-| Potential | 283 | **35%** | Mới mua, tiềm năng cao |
-| At Risk | 280 | **35%** | Lâu không mua — cần chăm sóc ngay |
-| Loyal | 184 | 23% | Mua đều đặn, ổn định |
-| Champions | 41 | 5% | Mua nhiều, gần đây, giá trị cao nhất |
-| Lost | 19 | 2% | Ngừng mua — khó lấy lại |
+| Potential | 283 | **35%** | Recent buyers with high upside |
+| At Risk | 280 | **35%** | Inactive recently — immediate outreach required |
+| Loyal | 184 | 23% | Consistent repeat buyers |
+| Champions | 41 | 5% | Highest frequency, recency, and spend |
+| Lost | 19 | 2% | Churned — low win-back likelihood |
 
-Kết quả đáng lo ngại: **70% đại lý** (Potential + At Risk) cần được chăm sóc tích cực trong Q2/2026.
+**70% of dealers** (*Potential* + *At Risk*) require proactive account management in Q2 2026.
 
-### 5.2 Phân tích Pareto – Concentration Risk
+### 5.2 Pareto Analysis – Concentration Risk
 
-Pareto Chart (Top 50 đại lý theo doanh thu + đường tích lũy %) cho thấy top 20% đại lý (~159/798) chiếm khoảng **68% tổng doanh thu**. Đây là mức độ tập trung cao — mất 1 đại lý lớn có thể giảm ngay 3–5% doanh thu tức thì.
+A Pareto Chart (Top 50 dealers by revenue + cumulative % curve) confirms that the top 20% (~159/798 dealers) drive ~**68% of total revenue**. Losing a single major account can cut revenue by 3–5% immediately.
 
 ### 5.3 Cohort Retention Analysis
 
-Nhóm áp dụng Cohort Analysis bằng DAX thuần để đo lường tỷ lệ đại lý quay lại mua hàng theo từng tháng kể từ lần mua đầu tiên. Kết quả thực tế:
+Pure-DAX Cohort Analysis tracks monthly repeat purchase rates from each dealer's acquisition month:
 
-| Cohort | T+0 | T+1 | T+2 |
+| Cohort | M+0 | M+1 | M+2 |
 |---|---|---|---|
-| 2025-T1 | 100% | 32.6% | 45.7% |
-| 2025-T2 | 100% | 47.6% | – |
-| 2025-T3 | 100% | – | – |
-| 2026-T1 | 100% | 48.2% | **74.5%** |
-| 2026-T2 | 100% | 58.8% | – |
-| 2026-T3 | 100% | – | – |
+| 2025-M01 | 100% | 32.6% | 45.7% |
+| 2025-M02 | 100% | 47.6% | – |
+| 2025-M03 | 100% | – | – |
+| 2026-M01 | 100% | 48.2% | **74.5%** |
+| 2026-M02 | 100% | 58.8% | – |
+| 2026-M03 | 100% | – | – |
 
-Cohort 2026 có retention cao hơn đáng kể so với cùng kỳ 2025 — cho thấy chất lượng đại lý mới được tuyển trong 2026 được cải thiện rõ rệt.
+2026 cohorts outperform 2025 cohorts significantly, showing improved dealer quality and retention.
 
-### 5.4 Đại lý giảm hoạt động
+### 5.4 Declining Activity Watchlist
 
-Table lọc các đại lý có tần suất đặt hàng giảm >20% trong Q1/2026 so Q1/2025, hiển thị trạng thái Nguy hiểm / Cần theo dõi / Ổn định. Danh sách này được dùng trực tiếp làm danh sách ưu tiên gọi điện chăm sóc khách hàng.
+A dedicated watchlist flags dealers whose order frequency dropped >20% in Q1 2026 vs. Q1 2025 (categorized as *Critical / Monitor / Stable*), serving directly as a prioritized outbound call list for account managers.
 
 ---
 
-## 6. DASHBOARD 5 & 6 – ĐỊA LÝ VÀ VẬN HÀNH
+## 6. DASHBOARDS 5 & 6 – GEOGRAPHY & OPERATIONS
 
-### Dashboard 5 – Phân tích Địa lý
+### Dashboard 5 – Geographic Analysis
 
-Dashboard 5 trả lời: *"Thị trường nào lớn nhất? Tỉnh nào đang tăng trưởng? Tỉnh nào sụt giảm và tại sao?"*
+Answers: *"Which markets are largest? Which provinces are growing fastest? Where are the gaps?"*
 
-**Phân bố theo vùng miền:**
+**Regional Breakdown:**
 
-| Vùng | Doanh thu | Tỷ trọng |
+| Region | Revenue | Share |
 |---|---|---|
-| Miền Bắc | ~81.7 tỷ | **74.7%** |
-| Miền Trung | ~21.4 tỷ | 19.5% |
-| Miền Nam | ~6.0 tỷ | **5.5%** ⚠️ |
+| North (`Miền Bắc`) | ~81.7B VND | **74.7%** |
+| Central (`Miền Trung`) | ~21.4B VND | 19.5% |
+| South (`Miền Nam`) | ~6.0B VND | **5.5%** ⚠️ |
 
-**Top 5 tỉnh doanh thu cao nhất:**
+**Top 5 Provinces by Revenue:**
 
-| Tỉnh | Doanh thu | Tỷ trọng |
+| Province | Revenue | Share |
 |---|---|---|
-| Hà Nội | 41.1 tỷ | 37.6% |
-| Thanh Hóa | 9.4 tỷ | 8.6% |
-| Hải Phòng | 7.4 tỷ | 6.8% |
-| Bắc Ninh | 7.2 tỷ | 6.6% |
-| Ninh Bình | 7.0 tỷ | 6.4% |
+| Hanoi | 41.1B VND | 37.6% |
+| Thanh Hoa | 9.4B VND | 8.6% |
+| Hai Phong | 7.4B VND | 6.8% |
+| Bac Ninh | 7.2B VND | 6.6% |
+| Ninh Binh | 7.0B VND | 6.4% |
 
-**Tỉnh tăng trưởng nhanh nhất (YoY):** Quảng Ngãi (~11x), Hà Tĩnh (~4x), Quảng Ninh (~3.5x). Quảng Ngãi tăng đột biến bất thường — cần điều tra nguyên nhân để nhân rộng mô hình.
+**Fastest-Growing Provinces (YoY):** Quang Ngai (~11×), Ha Tinh (~4×), Quang Ninh (~3.5×).
 
-**Tỉnh đáng lo ngại:** TP.HCM — thành phố lớn nhất Việt Nam — chỉ đứng thứ 7 với ~5.8 tỷ. Đây là dấu hiệu rõ ràng về việc thiếu mạng lưới phân phối tại miền Nam.
+**Key Gap:** Ho Chi Minh City—Vietnam's largest urban market—ranks only 7th (~5.8B VND), highlighting under-coverage in Southern distribution.
 
-### Dashboard 6 – Trạng thái Vận hành
+### Dashboard 6 – Operational Status
 
-Dashboard 6 trả lời: *"Pipeline xử lý T3/2026 hoạt động như thế nào? Bao nhiêu đơn thành công, lỗi, chờ xử lý?"*
+Answers: *"How did the March 2026 automated order pipeline perform? How many orders succeeded, failed, or remained pending?"*
 
-| KPI Vận hành | Giá trị |
+| Operational KPI | Value |
 |---|---|
-| Emails nhận | 1,132 |
-| Xử lý thành công | 1,132 |
-| Tỷ lệ thành công | **100%** |
-| Đơn lỗi / chờ | **0** |
+| Emails received | 1,132 |
+| Processed successfully | 1,132 |
+| Success rate | **100%** |
+| Failed / Pending | **0** |
 
-Area Chart timeline xử lý theo ngày cho thấy ngày 27–31/3 có đột biến ~150 đơn/ngày — cuối tháng là cao điểm đặt hàng, cần chuẩn bị năng lực xử lý trước cho các tháng tiếp theo.
+The daily processing timeline shows a sharp month-end spike during **Mar 27–31 (~150 orders/day)**, informing capacity planning for future billing cycles.
 
 ---
 
-## 7. INSIGHTS KINH DOANH
+## 7. BUSINESS INSIGHTS SUMMARY
 
-Nhóm đưa ra 6 insight theo đúng chuẩn đề bài (Phát hiện → Ý nghĩa → Khuyến nghị). Chi tiết xem tại [`insights.md`](./insights.md).
+Six structured insights (*Finding → Implication → Recommendation*) are summarized below. Full tables and details are available in [`Insights.md`](./Insights.md).
 
-**Insight 1 – Mùa vụ tháng 3 là pattern định kỳ, có thể dự báo được**
-Doanh thu T3/2026 đạt 40.8 tỷ, tăng 110% so T2/2026 và cao hơn T3/2025 tới 119%. Pattern lặp lại hoàn toàn ở cả 2 năm — tháng 3 luôn là đỉnh tuyệt đối, tập trung vào tuần 10–13. Doanh nghiệp nên tăng sản xuất từ tháng 1, đảm bảo tồn kho đầy đủ trước tuần 8, và đặt SLA giao hàng nhanh hơn trong tháng 3.
-
-**Insight 2 – Rủi ro tập trung doanh thu ở mức báo động**
-Top 20% đại lý (~159/798) chiếm ~68% tổng doanh thu. 280 đại lý "At Risk" theo RFM có nguy cơ ngừng mua hàng trong Q2/2026 — tác động tiềm tàng lên đến 15–20% doanh thu. Cần triển khai ngay chương trình loyalty và gọi điện chăm sóc trực tiếp 280 đại lý At Risk.
-
-**Insight 3 – Thị trường miền Nam bị bỏ ngỏ hoàn toàn**
-Miền Nam chỉ đóng góp 5.5% tổng doanh thu (~6 tỷ), trong khi Hà Nội chiếm 37.6% (41.1 tỷ). TP.HCM chỉ đứng thứ 7. Mở 5 đại lý mới tại TP.HCM trong Q2/2026, mục tiêu thị phần miền Nam lên 10% vào cuối 2026.
-
-**Insight 4 – Xe thể thao đang mất thị phần trong khi toàn thị trường tăng mạnh**
-Xe thể thao nhôm -65%, xe thể thao thép -38% trong Q1/2026 — 2 nhóm duy nhất có YoY âm khi tổng thị trường tăng +120%. BCG Matrix xếp cả 2 vào nhóm Dogs. Cần điều tra nguyên nhân để quyết định can thiệp hoặc cắt giảm SKU trong Q2/2026.
-
-**Insight 5 – Chất lượng đại lý mới năm 2026 cải thiện đáng kể**
-Cohort 2026-T1 đạt retention T+2 là 74.5%, cao hơn gần gấp đôi so với Cohort 2025-T1 (45.7%). Cohort 2026-T2 đạt retention T+1 là 58.8%, vượt trội so với 47.6% của 2025-T2. Cần phân tích và nhân rộng cách tiếp cận đại lý giai đoạn này cho Q2–Q3/2026.
-
-**Insight 6 – Quảng Ngãi tăng trưởng đột biến 11x — cơ hội mở rộng miền Trung**
-Quảng Ngãi có tốc độ tăng trưởng YoY cao nhất toàn hệ thống (~11x), bỏ xa tỉnh thứ 2 (Hà Tĩnh ~4x). Cần điều tra ngay để nhân rộng sang các tỉnh miền Trung có điều kiện tương tự như Bình Định, Quảng Nam.
+1. **Predictable March Seasonality:** Mar 2026 hit 40.8B VND (+110% MoM, +119% YoY), peaking in Weeks 10–13 across both years. Ramp up production in January and stage inventory before Week 8.
+2. **High Revenue Concentration Risk:** Top 20% of dealers (~159/798) generate ~68% of revenue, while 280 *At Risk* dealers threaten 15–20% of revenue. Launch loyalty tiers and outbound retention calls immediately.
+3. **Underpenetrated Southern Market:** South accounts for just 5.5% (~6B VND) vs. Hanoi's 37.6% (41.1B VND). Open 5 new HCMC dealers in Q2 2026 targeting 10% Southern share by year-end.
+4. **Sport Bikes Losing Share:** Aluminum (-65% YoY) and Steel (-38% YoY) sport bikes are the only declining segments (BCG Dogs) in a +120% market. Diagnose root causes and decide between intervention or SKU rationalization.
+5. **Stronger 2026 Dealer Cohorts:** `2026-M01` M+2 retention reached 74.5% vs. 45.7% in `2025-M01`. Audit and standardize Q1 2026 onboarding practices across Q2–Q3 2026.
+6. **Quang Ngai ~11× Breakout:** Highest YoY provincial growth nationwide—investigate drivers and replicate across Binh Dinh and Quang Nam.
