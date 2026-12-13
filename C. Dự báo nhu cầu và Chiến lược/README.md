@@ -1,66 +1,66 @@
-# Data Explorers 2026 - Hạng mục C: Dự báo nhu cầu & Chiến lược 
+# Data Explorers 2026 - Category C: Demand Forecasting & Strategy
 
-Notebook này là một phần trong quy trình xử lý dữ liệu của nhóm **Aura Farmers**.
-File `Part_3.ipynb` tập trung giải quyết **Hạng mục C** với mục tiêu xử lý dữ liệu, trích xuất đặc trưng (*Feature Engineering*) và xây dựng mô hình học máy nhằm dự báo nhu cầu bán hàng cũng như phân tích chiến lược cho hệ thống đại lý.
-
----
-
-# Mục tiêu chính
-
-## 1. Dự báo doanh số
-
-Dự đoán:
-
-* **Doanh thu (Revenue)**
-* **Sản lượng bán ra (Quantity)**
-
-cho quý **Q2/2026** (tháng 4, 5, 6) ở nhiều cấp độ:
-
-* Tổng quan toàn hệ thống
-* Nhóm sản phẩm (*Product Group*)
-* Dòng sản phẩm (*Product Line*)
-* Mẫu xe (*SKU / Product*)
+This notebook is part of the data pipeline built by team **Aura Farmers**.
+`Part_3.ipynb` focuses on **Category C**, aiming to process data, perform feature engineering, and build machine learning models to forecast sales demand and analyze strategy for the dealer network.
 
 ---
 
-## 2. Phân tích xu hướng sản phẩm
+# Main Objectives
 
-Nhận diện:
+## 1. Sales Forecasting
 
-* Màu sắc được ưa chuộng
-* Các cải tiến hoặc phiên bản có tiềm năng tăng trưởng
-* Xu hướng tiêu dùng trong thời gian tới
+Predict:
 
----
+* **Revenue**
+* **Quantity sold**
 
-## 3. Phân tích hoạt động đại lý (RFM)
+for **Q2/2026** (April, May, June) at multiple levels:
 
-Đánh giá:
-
-* Khả năng đặt hàng của đại lý
-* Mức độ rủi ro rời bỏ (*Churn Risk*)
-* Độ ưu tiên trong chiến lược tiếp thị (*Marketing Priority*)
+* System-wide overview
+* Product Group
+* Product Line
+* SKU / Product
 
 ---
 
-# Cấu trúc dự án 
+## 2. Product Trend Analysis
+
+Identify:
+
+* Preferred colors
+* Improvements or versions with growth potential
+* Upcoming consumption trends
+
+---
+
+## 3. Dealer Activity Analysis (RFM)
+
+Assess:
+
+* Dealer ordering capacity
+* Churn Risk level
+* Marketing Priority
+
+---
+
+# Project Structure
 
 ```text
 │
 ├── Part_3.ipynb              # Data Preprocessing, Feature Engineering & Forecasting
-├── requirements.txt          # Danh sách thư viện Python cần thiết
-└── README.md                 # Tài liệu hướng dẫn dự án
+├── requirements.txt          # List of required Python libraries
+└── README.md                 # Project documentation
 ```
 
 ---
 
-# Luồng xử lý dữ liệu trong `Part_3.ipynb` ⚙️
+# Data Processing Flow in `Part_3.ipynb`
 
-Notebook thực hiện quy trình End-to-End với các bước chính sau:
+The notebook follows an end-to-end process with the following main steps:
 
-## 1. Load & Khám phá dữ liệu
+## 1. Load & Explore Data
 
-Tích hợp nhiều bảng dữ liệu:
+Integrates multiple data tables:
 
 * `fact_sales`
 * `product`
@@ -69,23 +69,23 @@ Tích hợp nhiều bảng dữ liệu:
 * `customer`
 * `province`
 
-Các bước kiểm tra bao gồm:
+Checks performed include:
 
-* Phân tích missing values
-* Kiểm tra độ đa dạng của danh mục sản phẩm
-* Phân tích Category / Line / SKU
+* Missing values analysis
+* Product catalog diversity check
+* Category / Line / SKU analysis
 
 ---
 
-## 2. Data Aggregation (Tổng hợp dữ liệu)
+## 2. Data Aggregation
 
-Tổng hợp dữ liệu bán hàng theo:
+Aggregates sales data by:
 
-* Ngày
-* Tuần
-* Tháng
+* Day
+* Week
+* Month
 
-Đồng thời phân tích đa chiều theo:
+Along with multi-dimensional analysis by:
 
 * Category
 * Product Line
@@ -93,11 +93,11 @@ Tổng hợp dữ liệu bán hàng theo:
 
 ---
 
-## 3. Feature Engineering (Trích xuất đặc trưng)
+## 3. Feature Engineering
 
 ### Time-based Features
 
-Tạo các đặc trưng liên quan đến thời gian:
+Creates time-related features:
 
 * Month
 * Quarter
@@ -106,86 +106,86 @@ Tạo các đặc trưng liên quan đến thời gian:
 
 ### Lag & Rolling Features
 
-Xây dựng:
+Builds:
 
 * Lag 1, 2, 3
-* Rolling Mean 3 tháng
-* Rolling Standard Deviation 3 tháng
+* 3-month Rolling Mean
+* 3-month Rolling Standard Deviation
 
 ### Growth Features
 
-Tính toán:
+Calculates:
 
-* MoM (*Month-over-Month Growth*)
-* YoY (*Year-over-Year Growth*)
+* MoM (Month-over-Month Growth)
+* YoY (Year-over-Year Growth)
 
 ### Missing Values & Encoding
 
-* Xử lý dữ liệu thiếu bằng:
+* Handles missing data using:
 
-  * Forward Fill (*FFill*)
-  * Backward Fill (*BFill*)
+  * Forward Fill (FFill)
+  * Backward Fill (BFill)
   * Mean Imputation
-* Mã hóa biến phân loại (*Categorical Encoding*)
+* Categorical Encoding
 
 ---
 
-# Mô hình hóa (Modeling) 
+# Modeling
 
-Áp dụng các mô hình Machine Learning nhằm dự báo:
+Applies Machine Learning models to forecast:
 
 * Revenue
 * Quantity
 
-cho các tháng:
+for the months:
 
 * 04/2026
 * 05/2026
 * 06/2026
 
-Các thuật toán sử dụng:
+Algorithms used:
 
 * Gradient Boosting Regressor
 * Random Forest
 * Logistic Regression
-* Và các mô hình hỗ trợ khác từ `scikit-learn`
+* Other supporting models from `scikit-learn`
 
 ---
 
-# Phân tích Đại lý (Dealer Analysis - RFM) 🏪
+# Dealer Analysis (RFM)
 
-Thực hiện phân tích RFM:
+Performs RFM analysis:
 
-* **Recency** – Thời gian từ lần mua gần nhất
-* **Frequency** – Tần suất đặt hàng
-* **Monetary** – Tổng giá trị giao dịch
+* **Recency** – Time since the last purchase
+* **Frequency** – Order frequency
+* **Monetary** – Total transaction value
 
-Từ đó:
+From this:
 
-* Phân loại mức độ rủi ro:
+* Classifies risk level:
 
   * High Risk
   * Medium Risk
   * Low Risk
-* Xác định:
+* Determines:
 
   * Marketing Priority
-  * Chiến lược chăm sóc phù hợp
+  * Appropriate engagement strategy
 
 ---
 
-# Công nghệ & Thư viện sử dụng 🛠️
+# Technology & Libraries
 
-## Ngôn ngữ
+## Language
 
 * Python 3
 
-## Xử lý dữ liệu
+## Data Processing
 
 * pandas
 * numpy
 
-## Trực quan hóa dữ liệu
+## Data Visualization
 
 * matplotlib
 * seaborn
@@ -197,11 +197,11 @@ Từ đó:
   * Gradient Boosting Regressor
   * Random Forest
   * Logistic Regression
-  * Các mô hình hỗ trợ khác
+  * Other supporting models
 
 ---
 
-# Hướng dẫn cài đặt & Khởi chạy 
+# Setup & Run Instructions
 
 ## 1. Clone Repository
 
@@ -211,27 +211,27 @@ cd Data_Explorers_2026
 ```
 
 ---
-## 2. Kích hoạt Virtual Environment
+## 2. Activate Virtual Environment
 
-### Tạo Virtual Environment
+### Create Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 ---
-### Kích hoạt trên macOS / Linux
+### Activate on macOS / Linux
 
 ```bash
 source venv/bin/activate
 ```
 ---
-### Kích hoạt trên Windows (CMD)
+### Activate on Windows (CMD)
 
 ```bash
 venv\Scripts\activate
 ```
 ---
-### Kích hoạt trên Windows (PowerShell)
+### Activate on Windows (PowerShell)
 
 ```powershell
 venv\Scripts\Activate.ps1
@@ -239,7 +239,7 @@ venv\Scripts\Activate.ps1
 
 ---
 
-## 3. Cài đặt thư viện phụ thuộc
+## 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -248,13 +248,13 @@ pip install -r requirements.txt
 
 ---
 
-## 4. Thiết lập dữ liệu
+## 4. Set Up the Data
 
-Đảm bảo thư mục `datasets/` đã chứa đầy đủ dữ liệu cần thiết trước khi chạy notebook.
+Make sure the `datasets/` folder contains all the required data before running the notebook.
 
 ---
 
-## 5. Chạy Jupyter Notebook
+## 5. Run Jupyter Notebook
 
 ```bash
 jupyter notebook Part_3.ipynb
@@ -262,18 +262,18 @@ jupyter notebook Part_3.ipynb
 
 ---
 
-# Kết quả kỳ vọng 📈
+# Expected Results
 
-Sau khi hoàn thành notebook:
+Upon completion of the notebook:
 
-* Dự báo được xu hướng doanh số Q2/2026
-* Nhận diện sản phẩm tiềm năng
-* Đánh giá hiệu quả hoạt động đại lý
-* Hỗ trợ xây dựng chiến lược marketing và phân phối phù hợp
+* Forecasted Q2/2026 sales trends
+* Identified potential products
+* Assessed dealer performance
+* Support for building appropriate marketing and distribution strategies
 
 ---
 
-# Nhóm thực hiện 👥
+# Team
 
 **Aura Farmers**
 Data Explorers 2026
