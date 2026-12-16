@@ -1,6 +1,6 @@
-#Requirements để chạy toàn bộ
+# Requirements to run the full pipeline
 
-#Phần A
+# Category A - Automated Order Processing
 #requests
 #beautifulsoup4
 #lxml
@@ -11,7 +11,7 @@ python-dateutil
 pandas
 apache-airflow-providers-postgres
 
-#Phần B
+# Category B & C - Analytics & Forecasting
 pandas
 numpy
 matplotlib
