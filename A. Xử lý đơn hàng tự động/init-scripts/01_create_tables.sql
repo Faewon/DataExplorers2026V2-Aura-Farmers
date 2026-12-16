@@ -3,22 +3,22 @@
 -- Schema: tnbike
 -- PostgreSQL 14+
 -- ============================================================
--- Chạy: psql -U postgres -d tnbike_db -f 01_create_tables.sql
+-- Run: psql -U postgres -d tnbike_db -f 01_create_tables.sql
 -- ============================================================
 
--- Tạo database (chạy với user postgres nếu chưa có):
+-- Create database (run as postgres user if not yet created):
 -- CREATE DATABASE tnbike_db ENCODING 'UTF8' LC_COLLATE 'vi_VN.UTF-8';
 -- \c tnbike_db
 
 CREATE SCHEMA IF NOT EXISTS tnbike;
 SET search_path TO tnbike, public;
 
--- Extension hỗ trợ uuid (dùng cho audit)
+-- UUID extension (for audit support)
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 
 -- ============================================================
--- 1. NHÓM SẢN PHẨM CẤP 1  (product_group)
+-- 1. LEVEL-1 PRODUCT GROUPS  (product_group)
 -- ============================================================
 CREATE TABLE product_group (
     group_code      VARCHAR(30)     PRIMARY KEY,
@@ -27,13 +27,13 @@ CREATE TABLE product_group (
     created_at      TIMESTAMPTZ     DEFAULT NOW()
 );
 
-COMMENT ON TABLE  product_group              IS 'Nhóm sản phẩm cấp 1: CITYBIKE_P, KIDBIKE_1, KIDBIKE_2, SPORTBIKE_S, SPORTBIKE_A';
-COMMENT ON COLUMN product_group.group_code   IS 'Mã nhóm: CITYBIKE_P / KIDBIKE_1 / KIDBIKE_2 / SPORTBIKE_S / SPORTBIKE_A';
-COMMENT ON COLUMN product_group.group_name   IS 'Tên hiển thị: Xe phổ thông / Xe trẻ em nhóm 1 ...';
+COMMENT ON TABLE  product_group              IS 'Level-1 product groups: CITYBIKE_P, KIDBIKE_1, KIDBIKE_2, SPORTBIKE_S, SPORTBIKE_A';
+COMMENT ON COLUMN product_group.group_code   IS 'Group code: CITYBIKE_P / KIDBIKE_1 / KIDBIKE_2 / SPORTBIKE_S / SPORTBIKE_A';
+COMMENT ON COLUMN product_group.group_name   IS 'Display name: Standard Bikes / Kids Bikes Group 1 ...';
 
 
 -- ============================================================
--- 2. DÒNG SẢN PHẨM CẤP 3  (product_line)
+-- 2. LEVEL-3 PRODUCT LINES  (product_line)
 -- ============================================================
 CREATE TABLE product_line (
     line_id         SERIAL          PRIMARY KEY,
@@ -43,15 +43,15 @@ CREATE TABLE product_line (
     UNIQUE (line_name, group_code)
 );
 
-COMMENT ON TABLE  product_line            IS 'Dòng sản phẩm cấp 3: Xe GN 06-27, Xe New 26, Xe MTB 20-04 ...';
-COMMENT ON COLUMN product_line.line_name  IS 'Tên dòng xe (từ cột Nhóm SP cấp 3 trong danh mục)';
-COMMENT ON COLUMN product_line.group_code IS 'FK → product_group: nhóm cha cấp 1';
+COMMENT ON TABLE  product_line            IS 'Level-3 product lines: Xe GN 06-27, Xe New 26, Xe MTB 20-04 ...';
+COMMENT ON COLUMN product_line.line_name  IS 'Bike model/line name (from Level-3 product group catalog)';
+COMMENT ON COLUMN product_line.group_code IS 'FK -> product_group: parent Level-1 group';
 
 CREATE INDEX idx_product_line_group ON product_line(group_code);
 
 
 -- ============================================================
--- 3. SẢN PHẨM / SKU  (product)
+-- 3. PRODUCTS / SKUs  (product)
 -- ============================================================
 CREATE TABLE product (
     product_code    VARCHAR(20)     PRIMARY KEY,
@@ -63,12 +63,12 @@ CREATE TABLE product (
     created_at      TIMESTAMPTZ     DEFAULT NOW()
 );
 
-COMMENT ON TABLE  product              IS 'SKU sản phẩm cụ thể (mã hàng + màu sắc). Mỗi dòng = 1 SKU bán hàng.';
-COMMENT ON COLUMN product.product_code IS 'Mã hàng gốc từ ERP: 000214004000000, 1030010000080000 ...';
-COMMENT ON COLUMN product.product_name IS 'Tên đầy đủ: Xe đạp Thống Nhất GN 06-27 2.0 Cam';
-COMMENT ON COLUMN product.line_id      IS 'FK → product_line. NULL nếu SKU chưa map được vào danh mục.';
-COMMENT ON COLUMN product.color        IS 'Màu sắc trích từ tên sản phẩm: Đen, Cam, Xanh mint, Café/nâu ...';
-COMMENT ON COLUMN product.unit         IS 'Đơn vị tính: mặc định Chiếc';
+COMMENT ON TABLE  product              IS 'Product SKUs (ERP item code + color variant). One row per sellable SKU.';
+COMMENT ON COLUMN product.product_code IS 'Source ERP item code: 000214004000000, 1030010000080000 ...';
+COMMENT ON COLUMN product.product_name IS 'Full product name (e.g., Thong Nhat GN 06-27 2.0 Orange)';
+COMMENT ON COLUMN product.line_id      IS 'FK -> product_line. NULL if SKU is not yet mapped to the catalog.';
+COMMENT ON COLUMN product.color        IS 'Color extracted from product name (e.g., Black, Orange, Mint Green, Cafe/Brown)';
+COMMENT ON COLUMN product.unit         IS 'Unit of measure (default: unit)';
 
 CREATE INDEX idx_product_line     ON product(line_id);
 CREATE INDEX idx_product_color    ON product(color);
@@ -76,46 +76,46 @@ CREATE INDEX idx_product_active   ON product(is_active);
 
 
 -- ============================================================
--- 4. BẢNG GIÁ THEO THỜI KỲ  (product_price)
+-- 4. HISTORICAL PRICING  (product_price)
 -- ============================================================
--- Đơn giá thay đổi theo thời gian (196/247 SKU có nhiều mức giá).
--- Bảng này lưu lịch sử giá list; giá thực tế giao dịch nằm trong order_line.
+-- Unit prices vary over time (196/247 SKUs have multiple price points).
+-- Stores list price history; actual transaction prices live in order_line.
 CREATE TABLE product_price (
     price_id        SERIAL          PRIMARY KEY,
     product_code    VARCHAR(20)     NOT NULL REFERENCES product(product_code),
     unit_price      NUMERIC(15,2)   NOT NULL CHECK (unit_price > 0),
     effective_from  DATE            NOT NULL,
-    effective_to    DATE,                           -- NULL = hiện hành
+    effective_to    DATE,                           -- NULL = currently active
     created_at      TIMESTAMPTZ     DEFAULT NOW(),
     CONSTRAINT chk_price_dates CHECK (effective_to IS NULL OR effective_to > effective_from)
 );
 
-COMMENT ON TABLE  product_price                IS 'Lịch sử giá list theo thời kỳ. Dùng để phân tích biến động giá.';
-COMMENT ON COLUMN product_price.unit_price     IS 'Đơn giá (VND, chưa VAT)';
-COMMENT ON COLUMN product_price.effective_from IS 'Ngày bắt đầu áp dụng giá';
-COMMENT ON COLUMN product_price.effective_to   IS 'Ngày kết thúc. NULL = đang áp dụng';
+COMMENT ON TABLE  product_price                IS 'Historical list prices by period for price variance analysis.';
+COMMENT ON COLUMN product_price.unit_price     IS 'Unit price (VND, excluding VAT)';
+COMMENT ON COLUMN product_price.effective_from IS 'Price effective start date';
+COMMENT ON COLUMN product_price.effective_to   IS 'Price effective end date. NULL = currently active';
 
 CREATE INDEX idx_price_product ON product_price(product_code);
 CREATE INDEX idx_price_dates   ON product_price(effective_from, effective_to);
 
 
 -- ============================================================
--- 5. TỈNH / THÀNH PHỐ  (province)
+-- 5. PROVINCES / CITIES  (province)
 -- ============================================================
 CREATE TABLE province (
     province_id     SERIAL          PRIMARY KEY,
     province_name   VARCHAR(100)    NOT NULL UNIQUE,
-    region          VARCHAR(50),    -- Bắc / Trung / Nam
+    region          VARCHAR(50),    -- North / Central / South
     created_at      TIMESTAMPTZ     DEFAULT NOW()
 );
 
-COMMENT ON TABLE  province              IS 'Danh mục tỉnh/thành phố. Dùng để phân tích theo vùng địa lý.';
-COMMENT ON COLUMN province.province_name IS 'Tên tỉnh/thành: Hà Nội, TP. Hồ Chí Minh, Thanh Hóa ...';
-COMMENT ON COLUMN province.region        IS 'Vùng: Miền Bắc / Miền Trung / Miền Nam';
+COMMENT ON TABLE  province              IS 'Province/city dimension for regional geographic analysis.';
+COMMENT ON COLUMN province.province_name IS 'Province/city name: Hanoi, Ho Chi Minh City, Thanh Hoa ...';
+COMMENT ON COLUMN province.region        IS 'Geographic region: North / Central / South';
 
 
 -- ============================================================
--- 6. KHÁCH HÀNG / ĐẠI LÝ  (customer)
+-- 6. CUSTOMERS / DEALERS  (customer)
 -- ============================================================
 CREATE TABLE customer (
     customer_code   VARCHAR(20)     PRIMARY KEY,
@@ -129,13 +129,13 @@ CREATE TABLE customer (
     updated_at      TIMESTAMPTZ     DEFAULT NOW()
 );
 
-COMMENT ON TABLE  customer               IS 'Đại lý / khách hàng. Chủ yếu B2B — công ty TNHH, cửa hàng xe đạp, hộ kinh doanh.';
-COMMENT ON COLUMN customer.customer_code IS 'Mã khách hàng giả lập: KH-00001 → KH-00798';
-COMMENT ON COLUMN customer.customer_name IS 'Tên công ty / cửa hàng giả lập';
-COMMENT ON COLUMN customer.tax_code      IS 'Mã số thuế 10 chữ số (giả lập)';
-COMMENT ON COLUMN customer.address       IS 'Địa chỉ đã ẩn danh hóa: bỏ số nhà, giữ đường/phường/quận';
-COMMENT ON COLUMN customer.province_id   IS 'FK → province: tỉnh/thành phố trích từ địa chỉ';
-COMMENT ON COLUMN customer.customer_tier IS 'Phân tầng khách hàng (dùng cho phân tích RFM)';
+COMMENT ON TABLE  customer               IS 'B2B dealers/customers (limited companies, bicycle shops, business households).';
+COMMENT ON COLUMN customer.customer_code IS 'Synthetic dealer code: KH-00001 -> KH-00798';
+COMMENT ON COLUMN customer.customer_name IS 'Synthetic company / shop name';
+COMMENT ON COLUMN customer.tax_code      IS 'Synthetic 10-digit tax identification number';
+COMMENT ON COLUMN customer.address       IS 'Anonymized address (house numbers stripped; street/ward/district kept)';
+COMMENT ON COLUMN customer.province_id   IS 'FK -> province: province/city extracted from address';
+COMMENT ON COLUMN customer.customer_tier IS 'Customer tier classification (used for RFM segmentation)';
 
 CREATE INDEX idx_customer_province ON customer(province_id);
 CREATE INDEX idx_customer_active   ON customer(is_active);
@@ -143,31 +143,31 @@ CREATE INDEX idx_customer_tax      ON customer(tax_code);
 
 
 -- ============================================================
--- 7. ĐẦU PHIẾU CHỨNG TỪ BÁN HÀNG  (sales_order)
+-- 7. SALES ORDER HEADERS  (sales_order)
 -- ============================================================
 CREATE TABLE sales_order (
     order_id            SERIAL          PRIMARY KEY,
     so_number           VARCHAR(20)     NOT NULL UNIQUE,  -- BH25.0001
     invoice_symbol      VARCHAR(15),                      -- C25TTN
-    invoice_number      VARCHAR(20),                      -- Số hóa đơn gốc
+    invoice_number      VARCHAR(20),                      -- Source ERP invoice number
     order_date          DATE            NOT NULL,
     customer_code       VARCHAR(20)     NOT NULL REFERENCES customer(customer_code),
-    total_amount        NUMERIC(15,2),                    -- Tổng doanh số (tính từ lines)
-    total_quantity      INTEGER,                          -- Tổng số lượng
-    line_count          INTEGER,                          -- Số dòng hàng
+    total_amount        NUMERIC(15,2),                    -- Total order revenue (sum of lines)
+    total_quantity      INTEGER,                          -- Total units ordered
+    line_count          INTEGER,                          -- Number of line items
     fiscal_year         SMALLINT        GENERATED ALWAYS AS (EXTRACT(YEAR  FROM order_date)::SMALLINT) STORED,
     fiscal_month        SMALLINT        GENERATED ALWAYS AS (EXTRACT(MONTH FROM order_date)::SMALLINT) STORED,
     fiscal_quarter      SMALLINT        GENERATED ALWAYS AS (EXTRACT(QUARTER FROM order_date)::SMALLINT) STORED,
     created_at          TIMESTAMPTZ     DEFAULT NOW()
 );
 
-COMMENT ON TABLE  sales_order                IS 'Đầu phiếu bán hàng (1 chứng từ = 1 khách hàng, N dòng hàng hóa)';
-COMMENT ON COLUMN sales_order.so_number      IS 'Số chứng từ: BH25.XXXX / BH26.XXXX — sequential per year';
-COMMENT ON COLUMN sales_order.invoice_symbol IS 'Ký hiệu hóa đơn: C25TTN / C26TTN';
-COMMENT ON COLUMN sales_order.invoice_number IS 'Số hóa đơn gốc từ ERP (có thể trùng giữa các ngày)';
-COMMENT ON COLUMN sales_order.total_amount   IS 'Tổng doanh số = SUM(order_line.line_total). Cột tính toán tổng hợp.';
-COMMENT ON COLUMN sales_order.fiscal_year    IS 'Năm tài chính — computed column';
-COMMENT ON COLUMN sales_order.fiscal_quarter IS 'Quý — computed column';
+COMMENT ON TABLE  sales_order                IS 'Sales order headers (1 document = 1 dealer, N line items)';
+COMMENT ON COLUMN sales_order.so_number      IS 'Document number: BH25.XXXX / BH26.XXXX — sequential per year';
+COMMENT ON COLUMN sales_order.invoice_symbol IS 'Invoice symbol: C25TTN / C26TTN';
+COMMENT ON COLUMN sales_order.invoice_number IS 'Original ERP invoice number (may repeat across dates)';
+COMMENT ON COLUMN sales_order.total_amount   IS 'Total revenue = SUM(order_line.line_total). Auto-maintained via trigger.';
+COMMENT ON COLUMN sales_order.fiscal_year    IS 'Fiscal year — generated column';
+COMMENT ON COLUMN sales_order.fiscal_quarter IS 'Fiscal quarter — generated column';
 
 CREATE INDEX idx_so_date          ON sales_order(order_date);
 CREATE INDEX idx_so_customer      ON sales_order(customer_code);
@@ -177,12 +177,12 @@ CREATE INDEX idx_so_invoice       ON sales_order(invoice_number);
 
 
 -- ============================================================
--- 8. DÒNG HÀNG HÓA CHỨNG TỪ  (order_line)
+-- 8. SALES ORDER LINE ITEMS  (order_line)
 -- ============================================================
 CREATE TABLE order_line (
     line_id         SERIAL          PRIMARY KEY,
     order_id        INTEGER         NOT NULL REFERENCES sales_order(order_id) ON DELETE CASCADE,
-    so_number       VARCHAR(20)     NOT NULL,             -- Redundant nhưng giúp query nhanh
+    so_number       VARCHAR(20)     NOT NULL,             -- Denormalized for faster analytics queries
     product_code    VARCHAR(20)     NOT NULL REFERENCES product(product_code),
     quantity        NUMERIC(10,2)   NOT NULL CHECK (quantity > 0),
     unit_price      NUMERIC(15,2)   NOT NULL CHECK (unit_price >= 0),
@@ -190,13 +190,13 @@ CREATE TABLE order_line (
     created_at      TIMESTAMPTZ     DEFAULT NOW()
 );
 
-COMMENT ON TABLE  order_line              IS 'Dòng hàng hóa trong chứng từ. Mỗi dòng = 1 SKU × số lượng × đơn giá.';
-COMMENT ON COLUMN order_line.order_id     IS 'FK → sales_order';
-COMMENT ON COLUMN order_line.so_number    IS 'Denormalized so_number để tránh JOIN khi query phân tích';
-COMMENT ON COLUMN order_line.product_code IS 'FK → product (Mã hàng)';
-COMMENT ON COLUMN order_line.quantity     IS 'Tổng số lượng bán (có thể lẻ với một số trường hợp đặc biệt)';
-COMMENT ON COLUMN order_line.unit_price   IS 'Đơn giá thực tế tại thời điểm giao dịch (khác với product_price)';
-COMMENT ON COLUMN order_line.line_total   IS 'Thành tiền = quantity × unit_price (làm tròn VND)';
+COMMENT ON TABLE  order_line              IS 'Sales order line items. One row = 1 SKU x quantity x unit price.';
+COMMENT ON COLUMN order_line.order_id     IS 'FK -> sales_order';
+COMMENT ON COLUMN order_line.so_number    IS 'Denormalized so_number to avoid JOINs during analytical queries';
+COMMENT ON COLUMN order_line.product_code IS 'FK -> product (ERP SKU code)';
+COMMENT ON COLUMN order_line.quantity     IS 'Units sold (supports decimal quantities for edge cases)';
+COMMENT ON COLUMN order_line.unit_price   IS 'Actual transaction unit price (may differ from product_price)';
+COMMENT ON COLUMN order_line.line_total   IS 'Line revenue = quantity x unit_price (rounded to VND)';
 
 CREATE INDEX idx_ol_order       ON order_line(order_id);
 CREATE INDEX idx_ol_product     ON order_line(product_code);
@@ -204,10 +204,10 @@ CREATE INDEX idx_ol_so_number   ON order_line(so_number);
 
 
 -- ============================================================
--- 9. ANALYTICS — FACT TABLE PHẲNG  (fact_sales)
+-- 9. ANALYTICS — FLAT FACT TABLE  (fact_sales)
 -- ============================================================
--- Bảng denormalized cho query analytics nhanh (star schema lite).
--- Sinh từ JOIN order_line × sales_order × product × customer.
+-- Denormalized table for fast analytics queries (star schema lite).
+-- Populated by joining order_line x sales_order x product x customer.
 CREATE TABLE fact_sales (
     fact_id             BIGSERIAL       PRIMARY KEY,
     -- Time
@@ -240,9 +240,9 @@ CREATE TABLE fact_sales (
     line_total          NUMERIC(15,2)   NOT NULL
 );
 
-COMMENT ON TABLE  fact_sales IS 'Bảng fact phẳng cho analytics: JOIN sẵn tất cả dimension. Dùng cho dashboard, BI, ML.';
+COMMENT ON TABLE  fact_sales IS 'Flat denormalized analytics fact table pre-joining all dimensions for BI dashboards and ML.';
 
--- Indexes cho các chiều phân tích phổ biến
+-- Indexes for common analytical dimensions
 CREATE INDEX idx_fact_date         ON fact_sales(order_date);
 CREATE INDEX idx_fact_year_month   ON fact_sales(fiscal_year, fiscal_month);
 CREATE INDEX idx_fact_year_quarter ON fact_sales(fiscal_year, fiscal_quarter);
@@ -254,10 +254,10 @@ CREATE INDEX idx_fact_so           ON fact_sales(so_number);
 
 
 -- ============================================================
--- 10. VIEWS HỖ TRỢ PHÂN TÍCH
+-- 10. ANALYTICAL VIEWS
 -- ============================================================
 
--- View: Doanh số theo tháng × nhóm sản phẩm
+-- View: Monthly sales by Level-1 product group
 CREATE VIEW v_monthly_by_group AS
 SELECT
     fiscal_year,
@@ -271,10 +271,10 @@ SELECT
 FROM fact_sales
 GROUP BY fiscal_year, fiscal_month, group_code, group_name;
 
-COMMENT ON VIEW v_monthly_by_group IS 'Doanh số tháng × nhóm SP cấp 1 — dùng cho trend analysis và seasonality';
+COMMENT ON VIEW v_monthly_by_group IS 'Monthly sales by Level-1 product group — used for trend and seasonality analysis';
 
 
--- View: Doanh số theo khách hàng × kỳ (cho RFM)
+-- View: Quarterly sales by dealer (for RFM)
 CREATE VIEW v_customer_period AS
 SELECT
     fiscal_year,
@@ -291,10 +291,10 @@ SELECT
 FROM fact_sales
 GROUP BY fiscal_year, fiscal_quarter, customer_code, customer_name, province_name, region;
 
-COMMENT ON VIEW v_customer_period IS 'Tổng hợp khách hàng theo quý — nền tảng cho RFM và churn detection';
+COMMENT ON VIEW v_customer_period IS 'Quarterly dealer summary — foundation for RFM segmentation and churn detection';
 
 
--- View: Doanh số theo SKU × màu sắc × tháng
+-- View: Monthly sales by SKU x color
 CREATE VIEW v_sku_monthly AS
 SELECT
     fiscal_year,
@@ -310,10 +310,10 @@ SELECT
 FROM fact_sales
 GROUP BY fiscal_year, fiscal_month, product_code, product_name, color, line_name, group_code;
 
-COMMENT ON VIEW v_sku_monthly IS 'Doanh số SKU × màu × tháng — dùng cho color/variant trend analysis';
+COMMENT ON VIEW v_sku_monthly IS 'Monthly SKU x color sales — used for color and variant trend analysis';
 
 
--- View: AP Aging proxy — đại lý không hoạt động
+-- View: Dealer inactivity proxy for churn detection
 CREATE VIEW v_customer_activity AS
 SELECT
     c.customer_code,
@@ -332,7 +332,7 @@ LEFT JOIN order_line   ol ON ol.order_id = so.order_id
 LEFT JOIN province      p ON p.province_id = c.province_id
 GROUP BY c.customer_code, c.customer_name, c.province_id, p.province_name, p.region;
 
-COMMENT ON VIEW v_customer_activity IS 'Hoạt động tổng hợp của từng khách hàng — phát hiện churn signal';
+COMMENT ON VIEW v_customer_activity IS 'Lifetime dealer activity summary — used for churn signal detection';
 
 
 -- ============================================================
@@ -355,7 +355,7 @@ CREATE TRIGGER trg_order_line_after_insert
 AFTER INSERT OR UPDATE OR DELETE ON order_line
 FOR EACH ROW EXECUTE FUNCTION fn_update_order_totals();
 
-COMMENT ON FUNCTION fn_update_order_totals IS 'Tự động cập nhật total_amount, total_quantity, line_count trên sales_order sau khi thay đổi order_line';
+COMMENT ON FUNCTION fn_update_order_totals IS 'Automatically updates total_amount, total_quantity, and line_count on sales_order after order_line changes';
 
 -- ============================================================
 -- 12. EMAIL LOG  (email_log)
@@ -375,4 +375,3 @@ COMMENT ON COLUMN email_log.message_id     IS 'RFC 2822 Message-ID — used as u
 COMMENT ON COLUMN email_log.processing_status IS 'Success | Failed (reason)';
 
 CREATE INDEX idx_email_log_status ON email_log(processing_status);
-
