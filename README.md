@@ -55,7 +55,6 @@
 ```text
 DataExplorers2026V2-Aura-Farmers/
 ├── README.md                                        # Master project documentation (English)
-├── README_ENGLISH.md                                # English documentation mirror
 ├── requirements.txt                                 # Global Python dependencies
 ├── Report_AuraFarmers_DataExplorersV2.pdf           # Complete final competition deck (PDF)
 ├── DataExplorers2026 - Round 2 Prompt.pdf           # Competition case brief
