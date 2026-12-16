@@ -1,69 +1,109 @@
 <div align="center">
 
-<img src="assets/banner.png" alt="Thong Nhat Bike — Data Explorers 2026 Banner" width="100%"/>
-
-# Thong Nhat Bike — Data Explorers 2026 (Round 2)
-
-**End-to-End Data Platform: Automated Order Ingestion, Medallion Warehouse, Power BI & Demand Forecasting**
-
-*Automated processing of 1,132/1,132 Email/PDF orders via Apache Airflow & PostgreSQL, unifying 25,754 Gold Fact Sales rows across 6 Power BI Dashboards and Q2 2026 commercial strategy.*
+<img src="assets/banner.png" alt="Thong Nhat Bike Data Platform — Data Explorers 2026 Banner" width="100%"/>
 
 <br/>
 
-<p align="center">
-  <a href="https://github.com/Faewon/DataExplorers2026V2-Aura-Farmers"><img src="https://img.shields.io/badge/Data%20Explorers%202026-3rd%20Prize%20%C2%B7%20Aura%20Farmers-059669.svg?style=for-the-badge" alt="Aura Farmers 3rd Prize"/></a>
-  <a href="https://airflow.apache.org/"><img src="https://img.shields.io/badge/Orchestration-Airflow%202.8.1-017CEE.svg?style=for-the-badge&logo=apacheairflow&logoColor=white" alt="Apache Airflow"/></a>
-  <a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/Warehouse-PostgreSQL%2013%20Medallion-4169E1.svg?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL"/></a>
-  <a href="https://powerbi.microsoft.com/"><img src="https://img.shields.io/badge/BI-6%20Power%20BI%20Dashboards-F2C811.svg?style=for-the-badge&logo=powerbi&logoColor=black" alt="Power BI"/></a>
-  <a href="https://www.docker.com/"><img src="https://img.shields.io/badge/Infra-Docker%20Compose-2496ED.svg?style=for-the-badge&logo=docker&logoColor=white" alt="Docker Compose"/></a>
-  <a href="README_ENGLISH.md"><img src="https://img.shields.io/badge/Language-English%20Primary-475569.svg?style=for-the-badge" alt="English Primary"/></a>
-</p>
+**End-to-End B2B Data Platform: Automated Email/PDF Order Ingestion, PostgreSQL Medallion Warehouse, 6-Page Power BI Suite & Q2 Demand Forecasting**
 
-[Overview](#project-overview) •
-[Medallion Architecture](#system-architecture) •
-[Category A: ETL](#category-a--automated-order-processing) •
-[Category B: Dashboards](#category-b--dashboards--insights) •
-[Category C: Forecast](#category-c--demand-forecasting--strategy) •
-[Setup](#setup--operations-guide) •
-[Documentation](#documentation-hub)
+[![Award](https://img.shields.io/badge/Data%20Explorers%202026-3rd%20Prize%20%C2%B7%20Aura%20Farmers-059669?style=for-the-badge)](#1-executive-summary--problem-statement)
+[![Architecture](https://img.shields.io/badge/Architecture-Medallion%20(Bronze%2FSilver%2FGold)-10B981?style=for-the-badge)](#3-medallion-data-engineering-pipeline)
+[![Airflow](https://img.shields.io/badge/Orchestration-Airflow%202.8.1-017CEE?style=for-the-badge&logo=apacheairflow&logoColor=white)](#32-category-a--automated-order-ingestion-pipeline)
+[![PostgreSQL](https://img.shields.io/badge/Warehouse-PostgreSQL%2013-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](#3-medallion-data-engineering-pipeline)
+[![Power BI](https://img.shields.io/badge/Power%20BI-6--Page%20Suite-F2C811?style=for-the-badge&logo=powerbi&logoColor=black)](#4-power-bi-executive-dashboard-suite)
+[![Docker](https://img.shields.io/badge/Infra-Docker%20Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](#7-execution--installation-guide)
+
+[Executive Summary](#1-executive-summary--problem-statement) •
+[Repository Structure](#2-repository-structure) •
+[Medallion ETL](#3-medallion-data-engineering-pipeline) •
+[Power BI Suite](#4-power-bi-executive-dashboard-suite) •
+[Business Insights](#5-business-insights--commercial-impact) •
+[Forecast & Strategy](#6-demand-forecasting--q2-2026-strategic-roadmap) •
+[Quick Start](#7-execution--installation-guide)
 
 </div>
 
 ---
 
+## 1. Executive Summary & Problem Statement
+
+### 1.1 Business Context
+**Thong Nhat Bicycle Company (Thong Nhat Bike)** is a nationwide B2B bicycle manufacturer and distributor managing **200+ active SKUs**, **5 product groups**, and a distribution network of **798 dealers** across Vietnam. Prior to this platform, commercial and operations teams faced four core bottlenecks:
+
+- **Manual Order Entry:** Over 1,100 monthly dealer orders arrived as `.eml` emails with attached PDF tables and had to be keyed into the ERP manually.
+- **Fragmented Geography:** Legacy dealer records contained 75 inconsistent province entries and 97 unmapped dealers, blocking accurate regional analysis.
+- **No Executive Visibility:** Leadership lacked consolidated dashboards for seasonality, product portfolio mix (BCG), dealer churn risk (RFM/Cohort), or fulfillment monitoring.
+- **Reactive Inventory Planning:** Severe March demand surges (+110% to +195% MoM) caused recurring stock-out risk without quantitative forecasting.
+
+### 1.2 The Solution
+**Team Aura Farmers** engineered an end-to-end **Medallion Data Platform (Bronze → Silver → Gold)** that unifies **Category A (Automated Order Ingestion)**, **Category B (Executive Power BI Analytics)**, and **Category C (Q2 2026 Demand Forecasting & Commercial Strategy)**.
+
+| Total Revenue Tracked | Orders Processed | Units Sold | Mar 2026 Email ETL | Gold Fact Grain |
+| :---: | :---: | :---: | :---: | :---: |
+| **109B VND** | **3,000+** | **72,000 units** | **1,132 / 1,132 (100%)** | **25,754 rows** (`gold_fact_sales`) |
+
 > [!IMPORTANT]
-> **BUSINESS CHALLENGE — THONG NHAT BICYCLE COMPANY (THONG NHAT BIKE)**
->
-> As a large-scale B2B bicycle manufacturer and distributor managing **200+ SKUs**, **5 product groups**, and a nationwide network of **798 dealers**, Thong Nhat Bike previously lacked management dashboards, automated demand forecasting, and automated ERP order entry—requiring all email orders to be keyed in manually.
->
-> **Team Aura Farmers** engineered an end-to-end **Medallion Data Platform (Bronze → Silver → Gold)** solving all three pillars: **Automated Operations (A)**, **Executive Business Intelligence (B)**, and **Q2 2026 Demand Forecasting & Strategy (C)**.
-
-> [!NOTE]
-> **Technical Note on Discontinuous Time Series:** The dataset contains a gap between Q1 2025 and Q1 2026. All Power BI measures use categorical `YearMonth_Label` (text) sorted by `YearMonth_Sort` (integer) rather than `PREVIOUSMONTH()` to guarantee accurate chronological axes and MoM/YoY comparisons.
+> **Strategic Business Outcomes**
+> - **100% Automated Order Ingestion:** Eliminates manual ERP data entry across all **1,132 March 2026 email/PDF orders** with 0 errors and idempotent upsert safeguards.
+> - **99.9% Geographic Standardization:** Silver-layer address geocoding resolves 797/798 dealers into **34 standardized provinces**, exposing a **5.5% Southern Vietnam distribution gap**.
+> - **Proactive Retention & Inventory Strategy:** Pure-DAX RFM and Cohort models flag **280 At-Risk dealers** (threatening 15–20% revenue) and size **Q2 2026 demand at ~65–75B VND**.
 
 ---
 
-## Project Overview
+## 2. Repository Structure
 
-### Overall Operational Metrics (Jan 2025 – Mar 2026)
-
-| Metric | Value | Notes |
-| :--- | :--- | :--- |
-| **Total Revenue** | **109B VND** | Across 200+ SKUs nationwide |
-| **Total Orders** | **3,000+** | Historical records + automated Mar 2026 orders |
-| **Units Sold** | **72,000 units** | Across 5 core product groups |
-| **Active Dealers** | **807** | Geographic standardization for 797/798 dealers |
-| **Mar 2026 Emails Processed** | **1,132 / 1,132 (100%)** | 0 errors; 100% validation pass rate |
-
-### Core Capabilities Matrix
-
-| A · ERP Order Automation (ETL) | B · Medallion Warehouse | B · 6 Power BI Dashboards | C · Forecast & Strategy |
-| :--- | :--- | :--- | :--- |
-| • Apache Airflow 2.8.1 (8 parallel tasks)<br/>• MIME `.eml` decoding + PDF parsing (`pdfplumber`)<br/>• Formula & product-master validation<br/>• Idempotent upsert + auto-routing | • **Bronze:** Raw PostgreSQL 13 tables<br/>• **Silver:** 797/798 dealers & 34 provinces<br/>• **Gold:** `gold_fact_sales` (25,754 rows)<br/>• 5-service Docker Compose stack | • Executive Overview & Time-Series<br/>• Product BCG Matrix & Color Heatmap<br/>• Dealer RFM, Pareto & Cohort Retention<br/>• Geographic Heatmap & ETL Status | • Q2 2026 Forecast: **~65–75B VND**<br/>• 6-Action Strategic Priority Matrix<br/>• Reactivate 100 *At Risk* dealers<br/>• Rationalize catalog to 15 core colors |
+```text
+DataExplorers2026V2-Aura-Farmers/
+├── README.md                                        # Master project documentation (English)
+├── README_ENGLISH.md                                # English documentation mirror
+├── requirements.txt                                 # Global Python dependencies
+├── Report_AuraFarmers_DataExplorersV2.pdf           # Complete final competition deck (PDF)
+├── DataExplorers2026 - Round 2 Prompt.pdf           # Competition case brief
+├── assets/
+│   └── banner.png                                   # Editorial README hero banner
+├── A. Automated Order Processing/                   # 1. AIRFLOW ETL & MEDALLION WAREHOUSE
+│   ├── README.md                                    # Category A architecture & operations guide
+│   ├── tnbike_database_schema.md                    # Full database schema, ERD & data dictionary
+│   ├── docker-compose.yml                           # 5-service stack (Airflow 2.8.1 + PostgreSQL 13)
+│   ├── dockerfile.airflow                           # Custom Airflow worker image
+│   ├── requirements.txt                             # ETL Python dependencies
+│   ├── airflow/dags/
+│   │   └── email_pipeline_dag.py                    # Dynamic Task Mapping DAG (8 parallel tasks)
+│   ├── init-scripts/                                # 01–05 DDL, seed data & Silver/Gold SQL
+│   └── src/                                         # Core Python ETL modules
+│       ├── extract.py                               # MIME RFC 2047 decoder & pdfplumber parser
+│       ├── validators.py                            # Formula, email-total & product-master checks
+│       ├── loaders.py                               # Idempotent upsert & email_log auditing
+│       ├── router.py                                # processed/ vs failed/ routing & cleanup
+│       ├── silver.py                                # Dealer & province geographic standardization
+│       └── warehouse.py                             # Gold fact table refresh routines
+├── B. Dashboards and Insights/                      # 2. POWER BI SUITE & BUSINESS INSIGHTS
+│   ├── README.md                                    # Category B dashboard overview & KPI guide
+│   ├── dashboard/                                   # Power BI workbook & high-res exports
+│   │   ├── PowerBIDashboard.pbix                    # Interactive 6-page Power BI workbook
+│   │   ├── Executive_Business_Overview.jpg          # Page 1: Executive KPIs & ETL funnel
+│   │   ├── Time_Series_Analysis.jpg                 # Page 2: MoM/YoY trends & peak heatmap
+│   │   ├── Product_Analysis.jpg                     # Page 3: Product mix, BCG Matrix & colors
+│   │   ├── Dealer_Analysis.jpg                      # Page 4: Pure-DAX RFM, Pareto & Cohort
+│   │   ├── Geographic_Analysis.jpg                  # Page 5: Regional/provincial heatmap
+│   │   └── Operational_Status.jpg                   # Page 6: March 2026 ETL monitoring
+│   └── docs/
+│       ├── Technical_Report_Category_B.md           # Full data model, DAX & methodology report
+│       └── Insights.md                              # 6 structured business insights
+├── C. Demand Forecasting and Strategy/              # 3. ML FORECASTING & Q2 STRATEGY
+│   ├── README.md                                    # Category C forecasting & strategy guide
+│   ├── Part_3.ipynb                                 # Feature engineering, GBR forecasting & churn
+│   └── requirements.txt                             # Notebook dependencies
+└── Data/                                            # 13 Bronze, Silver & Gold CSV exports
+    ├── README.md                                    # Complete table & column data dictionary
+    └── gold_fact_sales.csv                          # 25,754-row Gold analytical fact table
+```
 
 ---
 
-## System Architecture
+## 3. Medallion Data Engineering Pipeline
+
+### 3.1 End-to-End Architecture
 
 ```mermaid
 flowchart TD
@@ -94,11 +134,15 @@ flowchart TD
     Gold --> Forecast --> Strategy
 ```
 
----
+| Medallion Layer | Key Tables | Volume | Purpose |
+| :--- | :--- | :---: | :--- |
+| **Bronze (Raw)** | `sales_order`, `order_line`, `customer`, `product`, `email_log` | 2,759 orders · 25,754 lines | Raw ERP history + idempotent Mar 2026 email ingestion |
+| **Silver (Cleansed)** | `silver_province`, `silver_customer_geo` | 34 provinces · 797/798 dealers | Deduplicated provinces and high-confidence address geocoding |
+| **Gold (Curated)** | `gold_fact_sales` | 25,754 rows | Single denormalized analytical source powering all 6 dashboards & ML |
 
-## Category A — Automated Order Processing
+### 3.2 Category A — Automated Order Ingestion Pipeline
 
-The **`email_order_pipeline`** DAG processes up to **8 mapped tasks in parallel** (Dynamic Task Mapping) in Apache Airflow:
+The **`email_order_pipeline`** Airflow DAG leverages **Dynamic Task Mapping** to process up to **8 emails concurrently**:
 
 ```mermaid
 flowchart LR
@@ -111,28 +155,20 @@ flowchart LR
 
 | Module (`A. Automated Order Processing/src/`) | Responsibility |
 | :--- | :--- |
-| `extract.py` | Decode MIME headers (RFC 2047), extract PDF attachments, and parse line-item tables via `pdfplumber` |
-| `validators.py` | Validate required fields, reconcile `qty × price = total`, cross-check email body totals and `product` master |
-| `loaders.py` | Idempotent `sales_order` upsert, `order_line` replacement, and processing audit logging to `email_log` |
-| `router.py` | Route source files to `processed/` or `failed/` and clean up temporary PDF artifacts |
-| `silver.py` / `warehouse.py` | Standardize dealer/province geography (Silver) and refresh `gold_fact_sales` (Gold) |
+| `extract.py` | Decode MIME headers (RFC 2047), extract PDF attachments, and parse structured order tables via `pdfplumber` |
+| `validators.py` | Validate required fields, reconcile `quantity × unit_price = line_total`, and cross-check totals against `product` master |
+| `loaders.py` | Execute idempotent `sales_order` upserts, replace `order_line` records, and log processing audit status to `email_log` |
+| `router.py` | Route processed `.eml` files into `processed/` or `failed/` directories and clean up temporary PDF artifacts |
+| `silver.py` / `warehouse.py` | Refresh Silver geographic normalization and rebuild `gold_fact_sales` for downstream BI consumption |
 
 ---
 
-## Category B — Dashboards & Insights
+## 4. Power BI Executive Dashboard Suite
 
-### 6 Core Business Insights
+> [!NOTE]
+> **Discontinuous Time-Series Engineering:** Because source records span Q1 2025 and Q1 2026 only, standard continuous Date Tables and `PREVIOUSMONTH()` create 9 empty gap months. All DAX measures use categorical `YearMonth_Label` sorted by integer `YearMonth_Sort` with `FILTER`-based integer comparisons to guarantee exact MoM/YoY calculations.
 
-| # | Insight | Quantitative Finding & Strategic Implication |
-| :---: | :--- | :--- |
-| **1** | **Predictable March Seasonality** | Mar 2026 reached **40.8B VND (+110% MoM)**, repeating a 2-year seasonal cycle → ramp inventory starting in January. |
-| **2** | **High Revenue Concentration Risk** | Top 20% (~159 dealers) drive **68% of revenue**; **280 At Risk dealers** threaten 15–20% of revenue. |
-| **3** | **Underpenetrated Southern Market** | South accounts for only **5.5% (~6B VND)**, with HCMC ranking 7th → largest nationwide expansion opportunity. |
-| **4** | **Sport Bikes Losing Market Share** | Aluminum **-65% YoY** and Steel **-38% YoY** despite **+120%** overall market growth. |
-| **5** | **Stronger 2026 Dealer Cohorts** | Cohort `2026-M01` achieved **74.5%** M+2 retention vs. **45.7%** for `2025-M01`. |
-| **6** | **Quang Ngai ~11× Breakout** | Fastest-growing province nationwide → replicate the playbook across Binh Dinh and Quang Nam. |
-
-### 6-Page Power BI Dashboard Suite (`gold_fact_sales`)
+### 4.1 6-Page Business Intelligence Gallery (`gold_fact_sales`)
 
 <div align="center">
   <table>
@@ -143,7 +179,7 @@ flowchart LR
       </td>
       <td width="50%" align="center">
         <img src="B.%20Dashboards%20and%20Insights/dashboard/Time_Series_Analysis.jpg" alt="Time-Series Analysis" width="100%"/>
-        <br/><sub><b>2. Time-Series Analysis:</b> MoM & YoY trends by product group</sub>
+        <br/><sub><b>2. Time-Series Analysis:</b> MoM & YoY trends + peak-week heatmap</sub>
       </td>
     </tr>
     <tr>
@@ -153,7 +189,7 @@ flowchart LR
       </td>
       <td width="50%" align="center">
         <img src="B.%20Dashboards%20and%20Insights/dashboard/Dealer_Analysis.jpg" alt="Dealer Analysis" width="100%"/>
-        <br/><sub><b>4. Dealer Analysis:</b> RFM Segmentation, Pareto & Cohort Retention</sub>
+        <br/><sub><b>4. Dealer Analysis:</b> Pure-DAX RFM, Pareto & Cohort Retention</sub>
       </td>
     </tr>
     <tr>
@@ -169,13 +205,37 @@ flowchart LR
   </table>
 </div>
 
+### 4.2 Executive KPI Governance Matrix
+
+| KPI Pillar | Core Metric | Q1 2026 Actual | Q2 2026 Target |
+| :--- | :--- | :---: | :---: |
+| **Volume** | Total Units / Order Count | 72K / 3K+ | 80K / 3,300 |
+| **Revenue** | Total Revenue / Avg Revenue per Dealer | 109B / 137M VND | 120B / 150M VND |
+| **Growth** | Q1 YoY Growth (Standard Bikes) | +148% | Sustain >100% |
+| **Portfolio Mix** | Standard Bikes Revenue Share | 70.15% | ≤ 68% |
+| **Dealer Health** | Champions / At-Risk Dealers | 41 (5%) / 280 (35%) | 20+ / ≤ 250 |
+| **Operations** | Automated Email ETL Success Rate | 100% | ≥ 98% |
+
 ---
 
-## Category C — Demand Forecasting & Strategy
+## 5. Business Insights & Commercial Impact
 
-**Projected Q2 2026 Total Revenue: `~65–75B VND`** *(Q2 Management Targets: 120B VND · 80K units · Standard Bikes ≤68% · At Risk ≤250 dealers)*
+| # | Insight | Quantitative Finding | Strategic Action |
+| :---: | :--- | :--- | :--- |
+| **1** | **Predictable March Seasonality** | Mar 2026 hit **40.8B VND (+110% MoM, +119% YoY)**, peaking in Weeks 10–13 across both years | Ramp production in January; stage full inventory before Week 8 |
+| **2** | **High Revenue Concentration** | Top 20% (~159 dealers) drive **68% of revenue**; **280 At-Risk dealers** threaten 15–20% revenue | Launch loyalty tiers + direct outbound outreach to all 280 At-Risk dealers |
+| **3** | **Underpenetrated Southern Market** | South accounts for just **5.5% (~6B VND)** vs. Hanoi's **37.6% (41.1B VND)**; HCMC ranks 7th | Open 5 new HCMC dealers in Q2 2026; target 10% Southern share by year-end |
+| **4** | **Sport Bikes Losing Share** | Aluminum (**-65% YoY**) & Steel (**-38% YoY**) sport bikes are the only declining segments (BCG Dogs) | Audit pricing/product competitiveness; rationalize slow-moving SKUs |
+| **5** | **Stronger 2026 Dealer Cohorts** | Cohort `2026-M01` reached **74.5%** M+2 retention vs. **45.7%** for `2025-M01` | Standardize Q1 2026 onboarding playbook; enforce ≥70% M+2 KPI |
+| **6** | **Quang Ngai ~11× Breakout** | Fastest-growing province nationwide (~11× YoY), ahead of Ha Tinh (~4×) and Quang Ninh (~3.5×) | Replicate Quang Ngai channel playbook across Binh Dinh & Quang Nam |
 
-| Product Group | Q1 2026 (B VND) | Q2 2026 Forecast (B VND) | Share |
+---
+
+## 6. Demand Forecasting & Q2 2026 Strategic Roadmap
+
+**Projected Q2 2026 Total Revenue: `~65–75B VND`** *(modeled in `C. Demand Forecasting and Strategy/Part_3.ipynb`)*
+
+| Product Group | Q1 2026 Actual (B VND) | Q2 2026 Forecast (B VND) | Projected Share |
 | :--- | :---: | :---: | :---: |
 | **Standard / City Bikes** | 43.06 | ~42 – 49 | ~54% |
 | **Kids Bikes – Group 1** | 9.21 | ~8 – 10 | ~11% |
@@ -185,20 +245,20 @@ flowchart LR
 
 ### 6-Action Strategic Priority Matrix
 
-| # | Strategic Action | Target KPI |
+| # | Priority Initiative | Target KPI |
 | :---: | :--- | :--- |
 | **1** | Stage Q3 inventory starting in June | Zero stock-outs across top 5 lines in Mar 2027 |
-| **2** | Reactivate 100 *At Risk* dealers in early Q2 | Active dealers ≥ 450 by end of Q2 2026 |
-| **3** | Expand Central Vietnam: Nghe An, Ha Tinh, Quang Ninh | +20 Central-region dealers in Q2 |
-| **4** | Scale *Stars* lines (GN 06-24 2.0, Women's, Bunny 16) | *Stars* reach 35% of total revenue |
+| **2** | Reactivate 100 *At-Risk* dealers in early Q2 | Active dealers ≥ 450 by end of Q2 2026 |
+| **3** | Expand Central Vietnam (Nghe An, Ha Tinh, Quang Ninh) | +20 Central-region dealers in Q2 |
+| **4** | Scale *Stars* models (GN 06-24 2.0, Women's, Bunny 16) | *Stars* reach 35% of total revenue |
 | **5** | Rationalize color catalog to 15 core colors | Reduce inventory holding cost by 15% |
-| **6** | Phase out *BCG Dogs* declining >80% | Reallocate production capacity to *Stars* |
+| **6** | Phase out *BCG Dogs* declining >80% | Reallocate manufacturing capacity to *Stars* |
 
 ---
 
-## Setup & Operations Guide
+## 7. Execution & Installation Guide
 
-### 1. Run the ETL Pipeline (Category A — Docker & Airflow)
+### 7.1 Clone Repository & Run ETL Stack (Category A — Docker & Airflow)
 
 ```bash
 git clone https://github.com/Faewon/DataExplorers2026V2-Aura-Farmers.git
@@ -210,11 +270,11 @@ docker compose up -d
 # Trigger the automated order ingestion DAG
 airflow dags trigger email_order_pipeline
 
-# Verify ingestion results in PostgreSQL
-psql -U postgres -d tnbike -c "SELECT COUNT(*) FROM email_log WHERE status='success';"
+# Verify 100% ingestion in PostgreSQL
+psql -U postgres -d tnbike -c "SELECT COUNT(*) FROM email_log WHERE processing_status = 'Success';"
 ```
 
-### 2. Run the Demand Forecasting Notebook (Category C)
+### 7.2 Run Demand Forecasting & Churn Notebook (Category C)
 
 ```bash
 cd "C. Demand Forecasting and Strategy"
@@ -224,41 +284,15 @@ jupyter notebook Part_3.ipynb
 
 ---
 
-## Directory Structure
+## 8. Documentation Hub & Acknowledgments
 
-```text
-DataExplorers2026V2-Aura-Farmers/
-|-- assets/
-|   `-- banner.png                            # README hero banner
-|-- A. Automated Order Processing/
-|   |-- airflow/dags/email_pipeline_dag.py    # Primary Airflow DAG (8 parallel mapped tasks)
-|   |-- init-scripts/                         # 01-05 SQL scripts for Bronze, Silver, Gold layers
-|   |-- src/                                  # extract, validators, loaders, router, silver, warehouse
-|   |-- docker-compose.yml                    # 5-service stack (Airflow + PostgreSQL 13)
-|   `-- tnbike_database_schema.md             # Full database schema & data dictionary (English)
-|-- B. Dashboards and Insights/
-|   |-- dashboard/                            # PowerBIDashboard.pbix + 6 exported dashboard visuals
-|   `-- docs/                                 # Technical_Report_Category_B.md & Insights.md (English)
-|-- C. Demand Forecasting and Strategy/
-|   |-- Part_3.ipynb                          # Q2 2026 demand forecasting & strategy notebook
-|   `-- requirements.txt
-|-- Data/                                     # 13 source, Silver & Gold CSV exports + README.md
-|-- README.md                                 # Primary Documentation (English)
-|-- README_ENGLISH.md                         # English Documentation Mirror
-`-- Report_AuraFarmers_DataExplorersV2.pdf    # Complete Final Presentation Report (PDF)
-```
-
----
-
-## Documentation Hub
-
-| Document | Description |
+| Document | Scope |
 | :--- | :--- |
-| [Category A: Automated ETL Pipeline](A.%20Automated%20Order%20Processing/README.md) | Apache Airflow DAG, MIME/PDF extraction, validation, and Docker setup |
-| [Category B: Power BI Dashboards](B.%20Dashboards%20and%20Insights/README.md) | 6-page BI dashboard overview, KPIs, and navigation |
-| [Category C: Demand Forecasting](C.%20Demand%20Forecasting%20and%20Strategy/README.md) | Q2 2026 demand forecast methodology and strategic roadmap |
-| [Data Dictionary](Data/README.md) | Complete table & column reference for all 13 Bronze, Silver, and Gold CSV exports |
-| [Database Schema](A.%20Automated%20Order%20Processing/tnbike_database_schema.md) | Bronze, Silver (`silver_customer_geo`, `silver_province`), and Gold (`gold_fact_sales`) schemas |
-| [Category B Technical Report](B.%20Dashboards%20and%20Insights/docs/Technical_Report_Category_B.md) | Power BI data model, pure-DAX RFM/Cohort measures, and discontinuous time-series handling |
-| [6 Business Insights](B.%20Dashboards%20and%20Insights/docs/Insights.md) | Deep dive into seasonality, dealer concentration, geography, and product portfolio |
-| [Final Competition Report (PDF)](Report_AuraFarmers_DataExplorersV2.pdf) | Full Team Aura Farmers submission deck — Data Explorers 2026 Round 2 |
+| [Category A: Automated Order Processing](A.%20Automated%20Order%20Processing/README.md) | Apache Airflow DAG, MIME/PDF extraction, validation, and Docker setup |
+| [Category B: Power BI Dashboards](B.%20Dashboards%20and%20Insights/README.md) | 6-page BI suite overview, KPIs, and interactive dashboard navigation |
+| [Category C: Demand Forecasting & Strategy](C.%20Demand%20Forecasting%20and%20Strategy/README.md) | Q2 2026 forecasting methodology, color trends, and dealer churn scoring |
+| [Data Dictionary (`Data/README.md`)](Data/README.md) | Full schema & column documentation for all 13 Bronze, Silver, and Gold CSV exports |
+| [Database Schema (`tnbike_database_schema.md`)](A.%20Automated%20Order%20Processing/tnbike_database_schema.md) | Star schema, ERD, analytical views, triggers, and PostgreSQL setup |
+| [Category B Technical Report](B.%20Dashboards%20and%20Insights/docs/Technical_Report_Category_B.md) | Power BI data model, pure-DAX RFM/Cohort engineering, and discontinuous time-series handling |
+| [6 Business Insights](B.%20Dashboards%20and%20Insights/docs/Insights.md) | Detailed *Finding → Implication → Recommendation* breakdown |
+| [Final Competition Report (PDF)](Report_AuraFarmers_DataExplorersV2.pdf) | Complete Team Aura Farmers presentation deck — **3rd Prize, Data Explorers 2026 Round 2** |
