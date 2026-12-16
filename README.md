@@ -254,6 +254,9 @@ DataExplorers2026V2-Aura-Farmers/
 
 | Document | Description |
 | :--- | :--- |
+| [Category A: Automated ETL Pipeline](A.%20X%E1%BB%AD%20l%C3%BD%20%C4%91%C6%A1n%20h%C3%A0ng%20t%E1%BB%B1%20%C4%91%E1%BB%99ng/README.md) | Apache Airflow DAG, MIME/PDF extraction, validation, and Docker setup |
+| [Category B: Power BI Dashboards](B.%20Dashboards%20v%C3%A0%20Insights/README.md) | 6-page BI dashboard overview, KPIs, and navigation |
+| [Category C: Demand Forecasting](C.%20D%E1%BB%B1%20b%C3%A1o%20nhu%20c%E1%BA%A7u%20v%C3%A0%20Chi%E1%BA%BFn%20l%C6%B0%E1%BB%A3c/README.md) | Q2 2026 demand forecast methodology and strategic roadmap |
 | [Data Dictionary](Data/README.md) | Complete table & column reference for all 13 Bronze, Silver, and Gold CSV exports |
 | [Database Schema](A.%20X%E1%BB%AD%20l%C3%BD%20%C4%91%C6%A1n%20h%C3%A0ng%20t%E1%BB%B1%20%C4%91%E1%BB%99ng/tnbike_database_schema.md) | Bronze, Silver (`silver_customer_geo`, `silver_province`), and Gold (`gold_fact_sales`) schemas |
 | [Category B Technical Report](B.%20Dashboards%20v%C3%A0%20Insights/docs/BaoCaoKyThuat_HangMucB.md) | Power BI data model, pure-DAX RFM/Cohort measures, and discontinuous time-series handling |
