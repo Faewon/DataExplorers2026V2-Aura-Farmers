@@ -109,7 +109,7 @@ flowchart LR
     Fact --> Gold["refresh_gold_fact_sales"]
 ```
 
-| Module (`A. Xử lý đơn hàng tự động/src/`) | Responsibility |
+| Module (`A. Automated Order Processing/src/`) | Responsibility |
 | :--- | :--- |
 | `extract.py` | Decode MIME headers (RFC 2047), extract PDF attachments, and parse line-item tables via `pdfplumber` |
 | `validators.py` | Validate required fields, reconcile `qty × price = total`, cross-check email body totals and `product` master |
@@ -138,31 +138,31 @@ flowchart LR
   <table>
     <tr>
       <td width="50%" align="center">
-        <img src="B.%20Dashboards%20v%C3%A0%20Insights/dashboard/T%E1%BB%95ng%20Quan%20Kinh%20Doanh.jpg" alt="Executive Business Overview" width="100%"/>
+        <img src="B.%20Dashboards%20and%20Insights/dashboard/Executive_Business_Overview.jpg" alt="Executive Business Overview" width="100%"/>
         <br/><sub><b>1. Executive Overview:</b> 109B VND · 3K+ orders · 72K units · 807 dealers</sub>
       </td>
       <td width="50%" align="center">
-        <img src="B.%20Dashboards%20v%C3%A0%20Insights/dashboard/Ph%C3%A2n%20T%C3%ADch%20Th%E1%BB%9Di%20GIan.jpg" alt="Time-Series Analysis" width="100%"/>
+        <img src="B.%20Dashboards%20and%20Insights/dashboard/Time_Series_Analysis.jpg" alt="Time-Series Analysis" width="100%"/>
         <br/><sub><b>2. Time-Series Analysis:</b> MoM & YoY trends by product group</sub>
       </td>
     </tr>
     <tr>
       <td width="50%" align="center">
-        <img src="B.%20Dashboards%20v%C3%A0%20Insights/dashboard/Ph%C3%A2n%20T%C3%ADch%20S%E1%BA%A3n%20Ph%E1%BA%A9m.jpg" alt="Product Analysis" width="100%"/>
+        <img src="B.%20Dashboards%20and%20Insights/dashboard/Product_Analysis.jpg" alt="Product Analysis" width="100%"/>
         <br/><sub><b>3. Product Analysis:</b> Revenue mix, BCG Matrix & color heatmap</sub>
       </td>
       <td width="50%" align="center">
-        <img src="B.%20Dashboards%20v%C3%A0%20Insights/dashboard/Ph%C3%A2n%20T%C3%ADch%20%C4%90%E1%BA%A1i%20L%C3%BD.jpg" alt="Dealer Analysis" width="100%"/>
+        <img src="B.%20Dashboards%20and%20Insights/dashboard/Dealer_Analysis.jpg" alt="Dealer Analysis" width="100%"/>
         <br/><sub><b>4. Dealer Analysis:</b> RFM Segmentation, Pareto & Cohort Retention</sub>
       </td>
     </tr>
     <tr>
       <td width="50%" align="center">
-        <img src="B.%20Dashboards%20v%C3%A0%20Insights/dashboard/Ph%C3%A2n%20T%C3%ADch%20%C4%90%E1%BB%8Ba%20L%C3%BD.jpg" alt="Geographic Analysis" width="100%"/>
+        <img src="B.%20Dashboards%20and%20Insights/dashboard/Geographic_Analysis.jpg" alt="Geographic Analysis" width="100%"/>
         <br/><sub><b>5. Geographic Analysis:</b> Provincial/regional heatmap & YoY growth</sub>
       </td>
       <td width="50%" align="center">
-        <img src="B.%20Dashboards%20v%C3%A0%20Insights/dashboard/Tr%E1%BA%A1ng%20Th%C3%A1i%20V%E1%BA%ADn%20H%C3%A0nh.jpg" alt="Operational Status" width="100%"/>
+        <img src="B.%20Dashboards%20and%20Insights/dashboard/Operational_Status.jpg" alt="Operational Status" width="100%"/>
         <br/><sub><b>6. Operational Status:</b> ETL pipeline & 1,132 emails (100% success)</sub>
       </td>
     </tr>
@@ -202,7 +202,7 @@ flowchart LR
 
 ```bash
 git clone https://github.com/Faewon/DataExplorers2026V2-Aura-Farmers.git
-cd "DataExplorers2026V2-Aura-Farmers/A. Xử lý đơn hàng tự động"
+cd "DataExplorers2026V2-Aura-Farmers/A. Automated Order Processing"
 
 # Place .eml files into maildata/incoming/, then launch the 5-service stack
 docker compose up -d
@@ -217,7 +217,7 @@ psql -U postgres -d tnbike -c "SELECT COUNT(*) FROM email_log WHERE status='succ
 ### 2. Run the Demand Forecasting Notebook (Category C)
 
 ```bash
-cd "C. Dự báo nhu cầu và Chiến lược"
+cd "C. Demand Forecasting and Strategy"
 python3 -m pip install -r requirements.txt
 jupyter notebook Part_3.ipynb
 ```
@@ -230,16 +230,16 @@ jupyter notebook Part_3.ipynb
 DataExplorers2026V2-Aura-Farmers/
 |-- assets/
 |   `-- banner.png                            # README hero banner
-|-- A. Xử lý đơn hàng tự động/
+|-- A. Automated Order Processing/
 |   |-- airflow/dags/email_pipeline_dag.py    # Primary Airflow DAG (8 parallel mapped tasks)
 |   |-- init-scripts/                         # 01-05 SQL scripts for Bronze, Silver, Gold layers
 |   |-- src/                                  # extract, validators, loaders, router, silver, warehouse
 |   |-- docker-compose.yml                    # 5-service stack (Airflow + PostgreSQL 13)
 |   `-- tnbike_database_schema.md             # Full database schema & data dictionary (English)
-|-- B. Dashboards và Insights/
+|-- B. Dashboards and Insights/
 |   |-- dashboard/                            # PowerBIDashboard.pbix + 6 exported dashboard visuals
-|   `-- docs/                                 # BaoCaoKyThuat_HangMucB.md & Insights.md (English)
-|-- C. Dự báo nhu cầu và Chiến lược/
+|   `-- docs/                                 # Technical_Report_Category_B.md & Insights.md (English)
+|-- C. Demand Forecasting and Strategy/
 |   |-- Part_3.ipynb                          # Q2 2026 demand forecasting & strategy notebook
 |   `-- requirements.txt
 |-- Data/                                     # 13 source, Silver & Gold CSV exports + README.md
@@ -254,11 +254,11 @@ DataExplorers2026V2-Aura-Farmers/
 
 | Document | Description |
 | :--- | :--- |
-| [Category A: Automated ETL Pipeline](A.%20X%E1%BB%AD%20l%C3%BD%20%C4%91%C6%A1n%20h%C3%A0ng%20t%E1%BB%B1%20%C4%91%E1%BB%99ng/README.md) | Apache Airflow DAG, MIME/PDF extraction, validation, and Docker setup |
-| [Category B: Power BI Dashboards](B.%20Dashboards%20v%C3%A0%20Insights/README.md) | 6-page BI dashboard overview, KPIs, and navigation |
-| [Category C: Demand Forecasting](C.%20D%E1%BB%B1%20b%C3%A1o%20nhu%20c%E1%BA%A7u%20v%C3%A0%20Chi%E1%BA%BFn%20l%C6%B0%E1%BB%A3c/README.md) | Q2 2026 demand forecast methodology and strategic roadmap |
+| [Category A: Automated ETL Pipeline](A.%20Automated%20Order%20Processing/README.md) | Apache Airflow DAG, MIME/PDF extraction, validation, and Docker setup |
+| [Category B: Power BI Dashboards](B.%20Dashboards%20and%20Insights/README.md) | 6-page BI dashboard overview, KPIs, and navigation |
+| [Category C: Demand Forecasting](C.%20Demand%20Forecasting%20and%20Strategy/README.md) | Q2 2026 demand forecast methodology and strategic roadmap |
 | [Data Dictionary](Data/README.md) | Complete table & column reference for all 13 Bronze, Silver, and Gold CSV exports |
-| [Database Schema](A.%20X%E1%BB%AD%20l%C3%BD%20%C4%91%C6%A1n%20h%C3%A0ng%20t%E1%BB%B1%20%C4%91%E1%BB%99ng/tnbike_database_schema.md) | Bronze, Silver (`silver_customer_geo`, `silver_province`), and Gold (`gold_fact_sales`) schemas |
-| [Category B Technical Report](B.%20Dashboards%20v%C3%A0%20Insights/docs/BaoCaoKyThuat_HangMucB.md) | Power BI data model, pure-DAX RFM/Cohort measures, and discontinuous time-series handling |
-| [6 Business Insights](B.%20Dashboards%20v%C3%A0%20Insights/docs/Insights.md) | Deep dive into seasonality, dealer concentration, geography, and product portfolio |
+| [Database Schema](A.%20Automated%20Order%20Processing/tnbike_database_schema.md) | Bronze, Silver (`silver_customer_geo`, `silver_province`), and Gold (`gold_fact_sales`) schemas |
+| [Category B Technical Report](B.%20Dashboards%20and%20Insights/docs/Technical_Report_Category_B.md) | Power BI data model, pure-DAX RFM/Cohort measures, and discontinuous time-series handling |
+| [6 Business Insights](B.%20Dashboards%20and%20Insights/docs/Insights.md) | Deep dive into seasonality, dealer concentration, geography, and product portfolio |
 | [Final Competition Report (PDF)](Report_AuraFarmers_DataExplorersV2.pdf) | Full Team Aura Farmers submission deck — Data Explorers 2026 Round 2 |

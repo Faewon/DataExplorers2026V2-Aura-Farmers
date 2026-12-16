@@ -32,7 +32,7 @@ A multi-dimensional business analytics system built on **Power BI** for **Thong 
 │   └── Operations Status.jpg              # Dashboard 6
 │
 ├── docs/
-│   ├── BaoCaoKyThuat_HangMucB.md          # Full technical report
+│   ├── Technical_Report_Category_B.md          # Full technical report
 │   └── Insights.md                        # 6 insights · Finding → Meaning → Recommendation
 │
 ├── DataExplorers2026 – Round ... Exam     # Original exam brief
